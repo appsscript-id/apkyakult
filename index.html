@@ -189,6 +189,53 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
   font-weight:700;font-size:14px;box-shadow:var(--shadow);z-index:40;visibility:hidden;opacity:0;transition:transform .25s ease,opacity .25s ease,visibility .25s;max-width:calc(100% - 32px);text-align:center}
 .toast.show{transform:translate(-50%,0);visibility:visible;opacity:1}
 
+
+/* Laporan formal */
+.sidebtns{display:flex;gap:6px;margin-top:8px}
+.sidebtns .exit{margin-top:0}
+.lapbtn{border:0;background:var(--blue-soft);color:var(--blue);border-radius:11px;padding:7px 14px;font-weight:800;font-size:13px}
+body.lap-on{overflow:hidden}
+.rpt{position:fixed;inset:0;z-index:20;background:#fff;overflow:auto;-webkit-overflow-scrolling:touch}
+.rpt-bar{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #E3E8F1;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+.rpt-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:820px;margin:0 auto}
+.rpt-row+.rpt-row{margin-top:8px}
+.rpt-row .grow{flex:1}
+.rpt-row select,.rpt-row input{width:auto;flex:1 1 150px;padding:9px 12px;border-radius:12px}
+.rpt-body{padding:16px 12px 40px;background:#fff}
+@media(max-width:440px){.rpt-t{visibility:hidden}.paper{padding:16px 12px;font-size:12px}.rpt-body{padding:10px 8px 30px}}
+.paper{max-width:210mm;margin:0 auto;background:#fff;color:#141414;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.45;padding:12mm 12mm 16mm;border:1px solid #E3E8F1}
+.kop{text-align:center;border-bottom:3px double #141414;padding-bottom:6px;margin-bottom:14px}
+.kop-n{font-size:20px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.kop-a{font-size:12px}
+.jdl{text-align:center;font-weight:700;font-size:16px;letter-spacing:.3px}
+.per{text-align:center;margin-bottom:12px}
+.info{border-collapse:collapse;margin-bottom:6px}
+.info td{padding:1px 6px 1px 0;vertical-align:top}
+.paper h4{margin:16px 0 6px;font-size:13.5px;font-weight:700}
+.tw{overflow-x:auto}
+.rt{width:100%;border-collapse:collapse;font-size:11.5px}
+.rt.sum{width:auto;min-width:min(100%,360px)}
+.rt th,.rt td{border:1px solid #555;padding:4px 6px;vertical-align:top;text-align:left}
+.rt th{background:#EBEBEB;text-align:center;font-weight:700}
+.rt tfoot td{background:#F4F4F4;font-weight:700}
+.rt.sum td.r{font-weight:700}
+.rt .r{text-align:right;white-space:nowrap}.rt .c{text-align:center}
+.kosong{font-style:italic;margin:4px 0 8px}
+.ttd{display:flex;justify-content:space-between;margin-top:28px;text-align:center;break-inside:avoid;page-break-inside:avoid}
+.ttd>div{width:45%}
+.ttd .sp{height:62px}
+@media print{
+  @page{size:A4 portrait;margin:15mm}
+  body{background:#fff}
+  body>*:not(#rpt){display:none!important}
+  .rpt{position:static;overflow:visible}
+  .rpt-bar{display:none}
+  .rpt-body{padding:0}
+  .paper{max-width:none;border:0;padding:0}
+  .tw{overflow:visible}
+  .rt thead{display:table-header-group}
+  .rt tr{break-inside:avoid;page-break-inside:avoid}
+}
 @media(max-width:380px){.edit .cols{grid-template-columns:1fr 1fr}.edit .cols .field:last-child{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -200,7 +247,7 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
       <h1>Sales Yakult</h1><p id="todayDate"></p>
       <button class="sync off" id="syncState" type="button"><i></i><span>Hanya di perangkat ini</span></button>
     </div>
-    <div class="side"><div class="today"><small>Hari ini</small><strong id="todayTotal">Rp 0</strong></div><button class="exit" id="btnExit" type="button">Keluar</button></div>
+    <div class="side"><div class="today"><small>Hari ini</small><strong id="todayTotal">Rp 0</strong></div><div class="sidebtns"><button class="lapbtn" id="btnLaporan" type="button">Laporan</button><button class="exit" id="btnExit" type="button">Keluar</button></div></div>
   </header>
 
   <!-- JUAL -->
@@ -355,6 +402,29 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
   <button class="tab" data-t="lain" type="button">
     <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Lainnya</button>
 </nav>
+
+<!-- LAPORAN (latar putih, berlaku untuk semua menu) -->
+<div class="rpt hidden" id="rpt">
+  <div class="rpt-bar">
+    <div class="rpt-row">
+      <button class="back" id="rptBack" type="button">‹ Kembali</button><b class="grow rpt-t">Laporan</b>
+      <button class="btn ghost sm" id="rptProfil" type="button">Identitas</button>
+      <button class="btn ghost sm" id="rptPrint" type="button">Cetak</button>
+      <button class="btn red sm" id="rptPdf" type="button">Simpan PDF</button>
+    </div>
+    <div class="rpt-row">
+      <select id="rptJenis" aria-label="Jenis laporan"></select>
+      <select id="rptPreset" aria-label="Periode">
+        <option value="day">Hari ini</option><option value="month">Bulan ini</option><option value="lastmonth">Bulan lalu</option>
+        <option value="custom">Pilih tanggal…</option><option value="all">Semua data</option>
+      </select>
+    </div>
+    <div class="rpt-row hidden" id="rptCustom">
+      <input type="date" id="rptDari" aria-label="Dari tanggal"><span>s.d.</span><input type="date" id="rptSampai" aria-label="Sampai tanggal">
+    </div>
+  </div>
+  <div class="rpt-body" id="rptBody"></div>
+</div>
 
 <div class="gone" id="gone"><h2>Sales Yakult</h2><p class="muted">Masukkan PIN</p><div class="pin" id="pinDots" aria-live="polite"></div>
 <div class="pad" id="pad"></div></div>
@@ -739,6 +809,7 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
   function renderCurrent() {
     if (currentView === 'atur' && $('editList').contains(document.activeElement)) return;
     const r = RENDER[currentView]; if (r) r();
+    renderLaporan();
   }
 
   /* ================= Jual ================= */
@@ -1196,7 +1267,9 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
     ];
     $('menuList').innerHTML = items.map(([v, t1, h]) => `
       <button class="menu" data-act="go" data-v="${v}" type="button"><div class="grow"><b>${t1}</b><small>${esc(h)}</small></div>
-      <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join('');
+      <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join('') +
+      `<button class="menu" data-act="laporan" type="button"><div class="grow"><b>Laporan</b><small>Laporan formal semua menu · Simpan PDF A4</small></div>
+      <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`;
   }
 
   /* ================= Pengaturan varian ================= */
@@ -1295,6 +1368,335 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
     renderAll(); toast('Riwayat dihapus');
   };
 
+  /* ================= Laporan formal + Simpan PDF (A4) ================= */
+  const PROFIL = KEY + '-profil';
+  const getProfil = () => { try { return Object.assign({usaha: 'Sales Yakult', alamat: '', sales: '', kota: '', atasan: ''}, JSON.parse(localStorage.getItem(PROFIL) || '{}')); } catch (e) { return window.profilSementara || {usaha: 'Sales Yakult', alamat: '', sales: '', kota: '', atasan: ''}; } };
+  const setProfil = p => { window.profilSementara = p; try { localStorage.setItem(PROFIL, JSON.stringify(p)); } catch (e) {} };
+
+  const JENIS = [
+    ['rekap', 'Rekapitulasi Umum'], ['penjualan', 'Penjualan'], ['pembayaran', 'Pembayaran & Piutang'], ['pelanggan', 'Pelanggan'],
+    ['stok', 'Persediaan Stok'], ['pesanan', 'Pesanan'], ['kunjungan', 'Kunjungan'], ['retur', 'Retur'], ['target', 'Pencapaian Target']
+  ];
+  const VIEW_LAP = {jual: 'penjualan', riwayat: 'penjualan', pelanggan: 'pelanggan', stok: 'stok', kunjungan: 'kunjungan', pesanan: 'pesanan',
+                    retur: 'retur', bayar: 'pembayaran', target: 'target', lain: 'rekap', atur: 'rekap'};
+  const lap = {open: false, jenis: 'rekap', preset: 'month', dari: '', sampai: ''};
+
+  const num = n => new Intl.NumberFormat('id-ID', {maximumFractionDigits: 0}).format(Math.round(Number(n) || 0));
+  const tglPanjang = k => new Date(k + 'T00:00:00').toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'});
+  const dmy = ts => { const k = dayKey(ts); return k.slice(8) + '/' + k.slice(5, 7) + '/' + k.slice(0, 4); };
+  const dmyKey = k => k ? k.slice(8) + '/' + k.slice(5, 7) + '/' + k.slice(0, 4) : '-';
+  const dmyt = ts => dmy(ts) + ' ' + tm(ts);
+  const itemVal = i => i.pack ? i.pack * (Number(i.packPrice) || i.price * PACK) + (Number(i.ecer) || 0) * i.price : i.qty * i.price;
+  const hariText = c => hariOf(c).map(n => (HARI.find(h => String(h[0]) === n) || [])[1]).filter(Boolean).join(', ') || '-';
+  const dibayarOf = s => Math.min(Number(s.total) || 0, Number(s.dibayar) || 0);
+
+  function periode() {
+    const now = new Date(), y = now.getFullYear(), m = now.getMonth(), today = dayKey(now);
+    let dari, sampai;
+    if (lap.preset === 'day') { dari = sampai = today; }
+    else if (lap.preset === 'month') { dari = dayKey(new Date(y, m, 1)); sampai = dayKey(new Date(y, m + 1, 0)); }
+    else if (lap.preset === 'lastmonth') { dari = dayKey(new Date(y, m - 1, 1)); sampai = dayKey(new Date(y, m, 0)); }
+    else if (lap.preset === 'all') { dari = '0000-00-00'; sampai = '9999-99-99'; }
+    else { dari = lap.dari || today; sampai = lap.sampai || today; if (sampai < dari) [dari, sampai] = [sampai, dari]; }
+    const teks = lap.preset === 'all' ? 'Seluruh data'
+      : dari === sampai ? 'Tanggal ' + tglPanjang(dari) : 'Periode ' + tglPanjang(dari) + ' s.d. ' + tglPanjang(sampai);
+    const slug = lap.preset === 'all' ? 'semua-data' : dari === sampai ? dari : dari + '_sd_' + sampai;
+    return {dari, sampai, teks, slug, inKey: k => !!k && k >= dari && k <= sampai, in: ts => { const k = dayKey(ts); return k >= dari && k <= sampai; }};
+  }
+
+  const K = (h, a) => ({h, a: a || 'l'});
+  const NO = K('No', 'c');
+
+  function tblPerVarian(sales) {
+    const rows = db.variants.map(v => {
+      const its = [].concat(...sales.map(s => (s.items || []).filter(i => i.vid === v.id)));
+      return {v, q: sum(its, i => i.qty), n: sum(its, itemVal)};
+    });
+    return {judul: 'Rekap Penjualan per Varian',
+      kolom: [NO, K('Varian'), K('Harga/pcs (Rp)', 'r'), K('Terjual (pcs)', 'r'), K('Setara', 'l'), K('Nilai (Rp)', 'r')],
+      baris: rows.map((r, i) => [i + 1, r.v.name, num(r.v.price), num(r.q), r.q ? packText(Math.floor(r.q / PACK), r.q % PACK) : '-', num(r.n)]),
+      total: ['', 'Jumlah', '', num(sum(rows, r => r.q)), '', num(sum(sales, s => s.total))]};
+  }
+
+  const LAP = {
+    penjualan(P) {
+      const list = db.sales.filter(s => P.in(s.ts)).sort((a, b) => a.ts.localeCompare(b.ts));
+      const total = sum(list, s => s.total), dib = sum(list, dibayarOf), pcs = sum(list, botolOf);
+      return {judul: 'Laporan Penjualan',
+        ringkasan: [['Jumlah transaksi', num(list.length) + ' transaksi'], ['Jumlah terjual', num(pcs) + ' pcs'], ['Total penjualan', rp(total)],
+                    ['Sudah dibayar', rp(dib)], ['Belum dibayar', rp(total - dib)]],
+        tabel: [tblPerVarian(list), {judul: 'Rincian Transaksi',
+          kolom: [NO, K('Tanggal'), K('Pelanggan'), K('Rincian barang'), K('Total (Rp)', 'r'), K('Dibayar (Rp)', 'r'), K('Status', 'c')],
+          baris: list.map((s, i) => [i + 1, dmyt(s.ts), nameOf(s), (s.items || []).map(itemText).join(', '), num(s.total), num(dibayarOf(s)),
+                                     sisa(s) <= 0 ? 'Lunas' : s.dibayar > 0 ? 'Sebagian' : 'Belum bayar']),
+          total: ['', 'Jumlah', '', '', num(total), num(dib), ''], kosong: 'Tidak ada transaksi penjualan pada periode ini.'}]};
+    },
+    pembayaran(P) {
+      const pays = db.payments.filter(p => P.in(p.ts)).sort((a, b) => a.ts.localeCompare(b.ts));
+      const open = db.sales.filter(s => sisa(s) > 0).sort((a, b) => a.ts.localeCompare(b.ts));
+      const today = new Date(dayKey(new Date()) + 'T00:00:00');
+      const umur = ts => Math.max(0, Math.round((today - new Date(dayKey(ts) + 'T00:00:00')) / 864e5));
+      return {judul: 'Laporan Pembayaran dan Piutang',
+        ringkasan: [['Penerimaan pada periode', rp(sum(pays, p => p.jumlah))], ['  - Tunai', rp(sum(pays.filter(p => p.metode !== 'Transfer'), p => p.jumlah))],
+                    ['  - Transfer', rp(sum(pays.filter(p => p.metode === 'Transfer'), p => p.jumlah))],
+                    ['Piutang per tanggal cetak', rp(sum(open, sisa))], ['Nota belum lunas', num(open.length) + ' nota']],
+        tabel: [{judul: 'Penerimaan Pembayaran',
+          kolom: [NO, K('Tanggal'), K('Pelanggan'), K('Metode', 'c'), K('Keterangan'), K('Jumlah (Rp)', 'r')],
+          baris: pays.map((p, i) => [i + 1, dmyt(p.ts), p.customer || 'Pembeli umum', p.metode || '-', p.ket || '-', num(p.jumlah)]),
+          total: ['', 'Jumlah', '', '', '', num(sum(pays, p => p.jumlah))], kosong: 'Tidak ada penerimaan pembayaran pada periode ini.'},
+        {judul: 'Daftar Piutang (posisi per tanggal cetak)',
+          kolom: [NO, K('Tgl nota'), K('Pelanggan'), K('Total (Rp)', 'r'), K('Dibayar (Rp)', 'r'), K('Sisa (Rp)', 'r'), K('Umur (hari)', 'c')],
+          baris: open.map((s, i) => [i + 1, dmy(s.ts), nameOf(s), num(s.total), num(dibayarOf(s)), num(sisa(s)), umur(s.ts)]),
+          total: ['', 'Jumlah', '', num(sum(open, s => s.total)), num(sum(open, dibayarOf)), num(sum(open, sisa)), ''], kosong: 'Tidak ada piutang. Semua penjualan sudah lunas.'}]};
+    },
+    pelanggan(P) {
+      const list = db.customers.slice().sort((a, b) => a.name.localeCompare(b.name));
+      const belanja = cid => sum(db.sales.filter(s => s.cid === cid && P.in(s.ts)), s => s.total);
+      return {judul: 'Laporan Data Pelanggan',
+        ringkasan: [['Jumlah pelanggan terdaftar', num(list.length) + ' pelanggan'], ['Pelanggan berbelanja pada periode', num(list.filter(c => belanja(c.id) > 0).length) + ' pelanggan'],
+                    ['Total belanja pelanggan terdaftar', rp(sum(list, c => belanja(c.id)))], ['Total piutang pelanggan', rp(sum(list, c => piutangOf(c.id)))]],
+        tabel: [{judul: 'Daftar Pelanggan',
+          kolom: [NO, K('Nama'), K('No. HP'), K('Alamat'), K('Hari kunjungan'), K('Belanja (Rp)', 'r'), K('Piutang (Rp)', 'r')],
+          baris: list.map((c, i) => [i + 1, c.name, c.hp || '-', c.alamat || '-', hariText(c), num(belanja(c.id)), num(piutangOf(c.id))]),
+          total: ['', 'Jumlah', '', '', '', num(sum(list, c => belanja(c.id))), num(sum(list, c => piutangOf(c.id)))], kosong: 'Belum ada pelanggan terdaftar.'}]};
+    },
+    stok(P) {
+      const rows = db.variants.map(v => {
+        const mv = db.stockmoves.filter(m => m.vid === v.id), qd = (arr) => sum(arr, m => m.qty);
+        const inP = mv.filter(m => P.in(m.ts)), j = t => inP.filter(m => m.jenis === t);
+        const awal = qd(mv.filter(m => dayKey(m.ts) < P.dari));
+        const r = {v, awal, masuk: qd(j('Stok masuk')), jual: -qd(j('Penjualan')), retur: qd(j('Retur')), kor: qd(j('Koreksi'))};
+        r.akhir = awal + qd(inP);
+        return r;
+      });
+      const moves = db.stockmoves.filter(m => P.in(m.ts)).sort((a, b) => a.ts.localeCompare(b.ts));
+      const akhir = sum(rows, r => r.akhir), nilai = sum(rows, r => Math.max(0, r.akhir) * r.v.price);
+      return {judul: 'Laporan Persediaan Stok',
+        ringkasan: [['Stok akhir', num(akhir) + ' pcs' + (akhir >= PACK ? ' (' + packText(Math.floor(akhir / PACK), akhir % PACK) + ')' : '')],
+                    ['Nilai stok akhir (harga jual)', rp(nilai)], ['Stok masuk pada periode', num(sum(rows, r => r.masuk)) + ' pcs'],
+                    ['Terjual pada periode', num(sum(rows, r => r.jual)) + ' pcs']],
+        tabel: [{judul: 'Rekap Persediaan per Varian (pcs)',
+          kolom: [NO, K('Varian'), K('Stok awal', 'r'), K('Masuk', 'r'), K('Terjual', 'r'), K('Retur', 'r'), K('Koreksi', 'r'), K('Stok akhir', 'r'), K('Nilai (Rp)', 'r')],
+          baris: rows.map((r, i) => [i + 1, r.v.name, num(r.awal), num(r.masuk), num(r.jual), num(r.retur), signed(r.kor), num(r.akhir), num(Math.max(0, r.akhir) * r.v.price)]),
+          total: ['', 'Jumlah', num(sum(rows, r => r.awal)), num(sum(rows, r => r.masuk)), num(sum(rows, r => r.jual)), num(sum(rows, r => r.retur)),
+                  signed(sum(rows, r => r.kor)), num(akhir), num(nilai)]},
+        {judul: 'Rincian Mutasi Stok',
+          kolom: [NO, K('Tanggal'), K('Varian'), K('Jenis'), K('Jumlah (pcs)', 'r'), K('Keterangan')],
+          baris: moves.map((m, i) => [i + 1, dmyt(m.ts), m.vname, m.jenis, signed(m.qty), m.ket || '-']),
+          kosong: 'Tidak ada mutasi stok pada periode ini.'}]};
+    },
+    pesanan(P) {
+      const list = db.orders.filter(o => P.inKey(o.kirim)).sort((a, b) => (a.kirim + (a.jam || '')).localeCompare(b.kirim + (b.jam || '')));
+      const kirim = list.filter(o => o.status === 'Terkirim');
+      return {judul: 'Laporan Pesanan',
+        ringkasan: [['Jumlah pesanan', num(list.length) + ' pesanan'], ['Sudah dikirim', num(kirim.length) + ' pesanan'],
+                    ['Belum dikirim', num(list.length - kirim.length) + ' pesanan'], ['Nilai pesanan', rp(sum(list, o => o.total))]],
+        tabel: [{judul: 'Daftar Pesanan (berdasarkan tanggal kirim)',
+          kolom: [NO, K('Tgl kirim'), K('Jam', 'c'), K('Pemesan'), K('Rincian barang'), K('Total (Rp)', 'r'), K('Status', 'c')],
+          baris: list.map((o, i) => [i + 1, dmyKey(o.kirim), o.jam || '-', nameOf(o), (o.items || []).map(itemText).join(', ') + (o.ket ? ' (' + o.ket + ')' : ''),
+                                     num(o.total), o.status === 'Terkirim' ? 'Terkirim' : 'Belum dikirim']),
+          total: ['', 'Jumlah', '', '', '', num(sum(list, o => o.total)), ''], kosong: 'Tidak ada pesanan pada periode ini.'}]};
+    },
+    kunjungan(P) {
+      const list = db.visits.filter(v => P.in(v.ts)).sort((a, b) => a.ts.localeCompare(b.ts));
+      const hasil = {}; list.forEach(v => { hasil[v.hasil || '-'] = (hasil[v.hasil || '-'] || 0) + 1; });
+      return {judul: 'Laporan Kunjungan Pelanggan',
+        ringkasan: [['Jumlah kunjungan', num(list.length) + ' kunjungan'], ['Pelanggan dikunjungi', num(new Set(list.map(v => v.cid || v.customer)).size) + ' pelanggan']]
+          .concat(Object.keys(hasil).sort().map(h => ['  - ' + h, num(hasil[h]) + ' kunjungan'])),
+        tabel: [{judul: 'Rincian Kunjungan',
+          kolom: [NO, K('Tanggal'), K('Pelanggan'), K('Tujuan'), K('Hasil'), K('Keterangan')],
+          baris: list.map((v, i) => [i + 1, dmyt(v.ts), v.customer || 'Pelanggan umum', v.tujuan || '-', v.hasil || '-', v.ket || '-']),
+          kosong: 'Tidak ada kunjungan pada periode ini.'}]};
+    },
+    retur(P) {
+      const list = db.returns.filter(r => P.in(r.ts)).sort((a, b) => a.ts.localeCompare(b.ts));
+      const per = db.variants.map(v => ({v, q: sum(list.filter(r => r.vid === v.id), r => r.qty), n: sum(list.filter(r => r.vid === v.id), r => r.nilai)}));
+      return {judul: 'Laporan Retur Barang',
+        ringkasan: [['Jumlah retur', num(sum(list, r => r.qty)) + ' pcs'], ['Nilai retur', rp(sum(list, r => r.nilai))],
+                    ['Kembali ke stok', num(sum(list.filter(r => r.kembali), r => r.qty)) + ' pcs'], ['Tidak masuk stok', num(sum(list.filter(r => !r.kembali), r => r.qty)) + ' pcs']],
+        tabel: [{judul: 'Rekap Retur per Varian', kolom: [NO, K('Varian'), K('Jumlah (pcs)', 'r'), K('Nilai (Rp)', 'r')],
+          baris: per.map((x, i) => [i + 1, x.v.name, num(x.q), num(x.n)]), total: ['', 'Jumlah', num(sum(per, x => x.q)), num(sum(per, x => x.n))]},
+        {judul: 'Rincian Retur',
+          kolom: [NO, K('Tanggal'), K('Pelanggan'), K('Varian'), K('Jumlah', 'r'), K('Alasan'), K('Ke stok', 'c'), K('Nilai (Rp)', 'r')],
+          baris: list.map((r, i) => [i + 1, dmyt(r.ts), r.customer || 'Pelanggan umum', r.vname, num(r.qty), r.alasan + (r.ket ? ' (' + r.ket + ')' : ''), r.kembali ? 'Ya' : 'Tidak', num(r.nilai)]),
+          total: ['', 'Jumlah', '', '', num(sum(list, r => r.qty)), '', '', num(sum(list, r => r.nilai))], kosong: 'Tidak ada retur pada periode ini.'}]};
+    },
+    target(P) {
+      const m = lap.preset === 'all' || P.sampai > dayKey(new Date()) && P.dari <= dayKey(new Date()) ? monthKey(new Date()) : P.sampai.slice(0, 7);
+      const st = monthStats(m), t = db.targets.find(x => x.bulan === m) || {omzet: 0, botol: 0, kunjungan: 0};
+      const cap = (v, g) => pct(v, g) === null ? '-' : pct(v, g) + '%';
+      const rows = [['Omzet penjualan (Rp)', t.omzet, st.omzet], ['Jumlah terjual (pcs)', t.botol, st.botol], ['Jumlah kunjungan', t.kunjungan, st.kunjungan]];
+      const hist = db.targets.slice().sort((a, b) => b.bulan.localeCompare(a.bulan)).slice(0, 12);
+      return {judul: 'Laporan Pencapaian Target', periode: 'Bulan ' + monthName(m),
+        ringkasan: [['Capaian omzet', cap(st.omzet, t.omzet)], ['Capaian penjualan (pcs)', cap(st.botol, t.botol)], ['Capaian kunjungan', cap(st.kunjungan, t.kunjungan)]],
+        tabel: [{judul: 'Target dan Realisasi ' + monthName(m), kolom: [NO, K('Indikator'), K('Target', 'r'), K('Realisasi', 'r'), K('Capaian', 'c')],
+          baris: rows.map((r, i) => [i + 1, r[0], r[1] ? num(r[1]) : '-', num(r[2]), cap(r[2], r[1])])},
+        {judul: 'Riwayat Target Bulanan', kolom: [K('Bulan'), K('Omzet target', 'r'), K('Omzet real', 'r'), K('%', 'c'), K('Pcs target', 'r'), K('Pcs real', 'r'), K('%', 'c'), K('Kunj. target', 'r'), K('Kunj. real', 'r'), K('%', 'c')],
+          baris: hist.map(x => { const s = monthStats(x.bulan); return [monthName(x.bulan), num(x.omzet), num(s.omzet), cap(s.omzet, x.omzet), num(x.botol), num(s.botol), cap(s.botol, x.botol), num(x.kunjungan), num(s.kunjungan), cap(s.kunjungan, x.kunjungan)]; }),
+          kosong: 'Belum ada target yang diatur.'}]};
+    },
+    rekap(P) {
+      const sales = db.sales.filter(s => P.in(s.ts)), pays = db.payments.filter(p => P.in(p.ts)), ret = db.returns.filter(r => P.in(r.ts)), vis = db.visits.filter(v => P.in(v.ts));
+      const hari = [...new Set([].concat(sales, pays, ret, vis).map(x => dayKey(x.ts)))].sort();
+      const on = (arr, k) => arr.filter(x => dayKey(x.ts) === k);
+      return {judul: 'Laporan Rekapitulasi Penjualan',
+        ringkasan: [['Total penjualan', rp(sum(sales, s => s.total))], ['Jumlah transaksi', num(sales.length) + ' transaksi'], ['Jumlah terjual', num(sum(sales, botolOf)) + ' pcs'],
+                    ['Penerimaan pembayaran', rp(sum(pays, p => p.jumlah))], ['Piutang per tanggal cetak', rp(sum(db.sales, sisa))],
+                    ['Retur', num(sum(ret, r => r.qty)) + ' pcs (' + rp(sum(ret, r => r.nilai)) + ')'], ['Kunjungan', num(vis.length) + ' kunjungan'],
+                    ['Pesanan belum dikirim', num(pending().length) + ' pesanan']],
+        tabel: [tblPerVarian(sales), {judul: 'Rekap Harian',
+          kolom: [NO, K('Tanggal'), K('Transaksi', 'r'), K('Terjual (pcs)', 'r'), K('Penjualan (Rp)', 'r'), K('Diterima (Rp)', 'r'), K('Retur (pcs)', 'r'), K('Kunjungan', 'r')],
+          baris: hari.map((k, i) => [i + 1, dmyKey(k), num(on(sales, k).length), num(sum(on(sales, k), botolOf)), num(sum(on(sales, k), s => s.total)),
+                                     num(sum(on(pays, k), p => p.jumlah)), num(sum(on(ret, k), r => r.qty)), num(on(vis, k).length)]),
+          total: ['', 'Jumlah', num(sales.length), num(sum(sales, botolOf)), num(sum(sales, s => s.total)), num(sum(pays, p => p.jumlah)), num(sum(ret, r => r.qty)), num(vis.length)],
+          kosong: 'Tidak ada aktivitas pada periode ini.'}]};
+    }
+  };
+
+  function buatLaporan() {
+    const P = periode(), M = LAP[lap.jenis](P), pr = getProfil(), now = new Date();
+    M.periode = M.periode || P.teks;
+    M.profil = pr;
+    M.cetak = tglPanjang(dayKey(now)) + ', pukul ' + tm(now);
+    M.ttdTanggal = (pr.kota ? pr.kota + ', ' : '') + tglPanjang(dayKey(now));
+    M.file = (M.judul.replace(/[^A-Za-z0-9]+/g, '-') + '_' + (lap.jenis === 'target' ? M.periode.replace(/[^A-Za-z0-9]+/g, '-') : P.slug)).replace(/-+$/, '') + '.pdf';
+    return M;
+  }
+
+  const huruf = i => String.fromCharCode(65 + i);
+  function htmlLaporan(M) {
+    const pr = M.profil, ttd = n => n ? `<b><u>${esc(n)}</u></b>` : '<b>( ................................ )</b>';
+    const tabel = (t, i) => {
+      const al = c => c.a === 'r' ? ' class="r"' : c.a === 'c' ? ' class="c"' : '';
+      return `<h4>${huruf(i + 1)}. ${esc(t.judul)}</h4>` + (!t.baris.length ? `<p class="kosong">${esc(t.kosong || 'Tidak ada data.')}</p>` :
+        `<div class="tw"><table class="rt"><thead><tr>${t.kolom.map(c => `<th>${esc(c.h)}</th>`).join('')}</tr></thead>
+         <tbody>${t.baris.map(r => `<tr>${r.map((v, j) => `<td${al(t.kolom[j])}>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>
+         ${t.total ? `<tfoot><tr>${t.total.map((v, j) => `<td${al(t.kolom[j])}>${esc(v)}</td>`).join('')}</tr></tfoot>` : ''}</table></div>`);
+    };
+    return `<div class="paper">
+      <div class="kop"><div class="kop-n">${esc(pr.usaha || 'Sales Yakult')}</div>${pr.alamat ? `<div class="kop-a">${esc(pr.alamat)}</div>` : ''}</div>
+      <div class="jdl">${esc(M.judul.toUpperCase())}</div><div class="per">${esc(M.periode)}</div>
+      <table class="info"><tr><td>Nama sales</td><td>:</td><td>${esc(pr.sales || '-')}</td></tr><tr><td>Tanggal cetak</td><td>:</td><td>${esc(M.cetak)}</td></tr></table>
+      <h4>A. Ringkasan</h4>
+      <table class="rt sum"><tbody>${M.ringkasan.map(([l, v]) => `<tr><td>${esc(l)}</td><td class="r">${esc(v)}</td></tr>`).join('')}</tbody></table>
+      ${M.tabel.map(tabel).join('')}
+      <div class="ttd"><div><br>Mengetahui,<div class="sp"></div>${ttd(pr.atasan)}</div><div>${esc(M.ttdTanggal)}<br>Dibuat oleh,<div class="sp"></div>${ttd(pr.sales)}</div></div>
+    </div>`;
+  }
+
+  function renderLaporan() {
+    if (!lap.open) return;
+    $('rptCustom').classList.toggle('hidden', lap.preset !== 'custom');
+    $('rptBody').innerHTML = htmlLaporan(buatLaporan());
+  }
+  function bukaLaporan() {
+    lap.jenis = VIEW_LAP[currentView] || 'rekap';
+    lap.preset = currentView === 'riwayat' ? range : currentView === 'jual' ? 'day' : 'month';
+    if (!lap.dari) { const t = dayKey(new Date()); lap.dari = t.slice(0, 8) + '01'; lap.sampai = t; }
+    $('rptJenis').innerHTML = JENIS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+    $('rptJenis').value = lap.jenis; $('rptPreset').value = lap.preset;
+    $('rptDari').value = lap.dari; $('rptSampai').value = lap.sampai;
+    lap.open = true; $('rpt').classList.remove('hidden'); document.body.classList.add('lap-on');
+    $('rpt').scrollTop = 0; renderLaporan();
+  }
+  function tutupLaporan() { lap.open = false; $('rpt').classList.add('hidden'); document.body.classList.remove('lap-on'); }
+  $('btnLaporan').onclick = bukaLaporan;
+  $('rptBack').onclick = tutupLaporan;
+  $('rptJenis').onchange = e => { lap.jenis = e.target.value; renderLaporan(); };
+  $('rptPreset').onchange = e => { lap.preset = e.target.value; renderLaporan(); };
+  $('rptDari').onchange = e => { lap.dari = e.target.value; renderLaporan(); };
+  $('rptSampai').onchange = e => { lap.sampai = e.target.value; renderLaporan(); };
+  $('rptPrint').onclick = () => window.print();
+  $('rptProfil').onclick = () => {
+    const p = getProfil(), inp = (n, ph) => `<input type="text" name="${n}" maxlength="80" value="${esc(p[n])}" placeholder="${ph}">`;
+    openForm({
+      title: 'Identitas laporan',
+      html: fld('Nama usaha / kop laporan', inp('usaha', 'Sales Yakult')) + fld('Alamat / wilayah (boleh kosong)', inp('alamat', 'Jl. ... / Wilayah ...')) +
+            fld('Nama sales (pembuat laporan)', inp('sales', 'Nama Anda')) + fld('Kota tanda tangan', inp('kota', 'Contoh: Bandung')) +
+            fld('Nama atasan / mengetahui (boleh kosong)', inp('atasan', 'Kosongkan untuk tanda tangan manual')),
+      onSubmit(fd) {
+        const n = {}; ['usaha', 'alamat', 'sales', 'kota', 'atasan'].forEach(k => { n[k] = String(fd.get(k) || '').trim(); });
+        if (!n.usaha) n.usaha = 'Sales Yakult';
+        setProfil(n); toast('Identitas laporan disimpan'); renderLaporan();
+      }
+    });
+  };
+
+  /* PDF A4 dibuat langsung di HP (jsPDF), tanpa dialog cetak */
+  let pdfLib;
+  const muatScript = src => new Promise((ok, gagal) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = gagal; document.head.appendChild(s); });
+  function muatPdf() {
+    if (!pdfLib) pdfLib = muatScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+      .then(() => muatScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'))
+      .then(() => window.jspdf.jsPDF)
+      .catch(e => { pdfLib = null; throw e; });
+    return pdfLib;
+  }
+  function pdfLaporan(jsPDF, M) {
+    const doc = new jsPDF({unit: 'mm', format: 'a4', orientation: 'portrait'});
+    const L = 15, R = 195, C = 105, BAWAH = 280, pr = M.profil;
+    let y = 16;
+    const butuh = h => { if (y + h > BAWAH) { doc.addPage(); y = 18; } };
+    doc.setTextColor(20);
+    doc.setFont('helvetica', 'bold').setFontSize(15).text((pr.usaha || 'Sales Yakult').toUpperCase(), C, y, {align: 'center'}); y += 5.5;
+    if (pr.alamat) { doc.setFont('helvetica', 'normal').setFontSize(9.5).text(pr.alamat, C, y, {align: 'center'}); y += 4.5; }
+    doc.setDrawColor(20).setLineWidth(0.7).line(L, y, R, y); doc.setLineWidth(0.2).line(L, y + 1, R, y + 1); y += 8;
+    doc.setFont('helvetica', 'bold').setFontSize(12.5).text(M.judul.toUpperCase(), C, y, {align: 'center'}); y += 5.5;
+    doc.setFont('helvetica', 'normal').setFontSize(10).text(M.periode, C, y, {align: 'center'}); y += 9;
+    doc.setFontSize(9.5);
+    [['Nama sales', pr.sales || '-'], ['Tanggal cetak', M.cetak]].forEach(([a, b]) => { doc.text(a, L, y); doc.text(': ' + b, L + 28, y); y += 5; });
+    y += 3;
+    const gaya = {font: 'helvetica', fontSize: 8.5, cellPadding: 1.6, lineColor: [70, 70, 70], lineWidth: 0.15, textColor: 20, valign: 'top', overflow: 'linebreak'};
+    const kepala = jdl => { butuh(16); doc.setFont('helvetica', 'bold').setFontSize(10.5).text(jdl, L, y); y += 2.5; };
+    kepala('A. Ringkasan');
+    doc.autoTable({startY: y, theme: 'grid', margin: {left: L, right: 15, top: 18, bottom: 18}, tableWidth: 120, styles: gaya,
+      body: M.ringkasan, columnStyles: {0: {cellWidth: 72}, 1: {halign: 'right', fontStyle: 'bold'}}});
+    y = doc.lastAutoTable.finalY + 8;
+    M.tabel.forEach((t, i) => {
+      kepala(huruf(i + 1) + '. ' + t.judul);
+      if (!t.baris.length) { doc.setFont('helvetica', 'italic').setFontSize(9).text(t.kosong || 'Tidak ada data.', L, y + 4); y += 12; return; }
+      const al = c => c.a === 'r' ? 'right' : c.a === 'c' ? 'center' : 'left';
+      const colSt = {}; t.kolom.forEach((c, j) => { colSt[j] = {halign: al(c)}; if (c === NO) colSt[j].cellWidth = 9; });
+      doc.autoTable({startY: y, theme: 'grid', margin: {left: L, right: 15, top: 18, bottom: 18}, styles: gaya,
+        headStyles: {fillColor: [232, 232, 232], textColor: 20, fontStyle: 'bold', halign: 'center', valign: 'middle'},
+        footStyles: {fillColor: [244, 244, 244], textColor: 20, fontStyle: 'bold'},
+        head: [t.kolom.map(c => c.h)], body: t.baris.map(r => r.map(String)),
+        foot: t.total ? [t.total.map((v, j) => ({content: String(v), styles: {halign: al(t.kolom[j])}}))] : undefined,
+        showFoot: 'lastPage', showHead: 'everyPage', columnStyles: colSt});
+      y = doc.lastAutoTable.finalY + 8;
+    });
+    butuh(42); y += 2;
+    doc.setFont('helvetica', 'normal').setFontSize(10);
+    doc.text(M.ttdTanggal, 155, y, {align: 'center'}); y += 5;
+    doc.text('Mengetahui,', 55, y, {align: 'center'}); doc.text('Dibuat oleh,', 155, y, {align: 'center'}); y += 24;
+    doc.setFont('helvetica', 'bold');
+    [[55, pr.atasan], [155, pr.sales]].forEach(([x, n]) => {
+      const s = n || '( ................................ )'; doc.text(s, x, y, {align: 'center'});
+      if (n) { const w = doc.getTextWidth(s); doc.setLineWidth(0.2).line(x - w / 2, y + 0.8, x + w / 2, y + 0.8); }
+    });
+    const n = doc.getNumberOfPages();
+    for (let p = 1; p <= n; p++) {
+      doc.setPage(p); doc.setFont('helvetica', 'normal').setFontSize(7.5).setTextColor(110);
+      doc.setDrawColor(170).setLineWidth(0.15).line(L, 287, R, 287);
+      doc.text(M.judul + ' - ' + M.periode, L, 291);
+      doc.text('Halaman ' + p + ' dari ' + n, R, 291, {align: 'right'});
+    }
+    return doc;
+  }
+  $('rptPdf').onclick = async () => {
+    const b = $('rptPdf'); if (b.disabled) return;
+    b.disabled = true; b.textContent = 'Membuat PDF…';
+    try {
+      const jsPDF = await muatPdf(), M = buatLaporan();
+      pdfLaporan(jsPDF, M).save(M.file);
+      toast('PDF disimpan: ' + M.file);
+    } catch (e) {
+      toast('Gagal memuat pembuat PDF (perlu internet). Memakai Cetak → Simpan sebagai PDF.');
+      setTimeout(() => window.print(), 600);
+    }
+    b.disabled = false; b.textContent = 'Simpan PDF';
+  };
+
   /* ================= Navigasi & aksi ================= */
   const RENDER = {pesanan: renderPesanan, pelanggan: renderPelanggan, stok: renderStok, riwayat: renderRiwayat, lain: renderLain,
                   kunjungan: renderKunjungan, retur: renderRetur, bayar: renderBayar, target: renderTarget, atur: renderEdit};
@@ -1314,6 +1716,7 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
     const id = b.dataset.id, c = db.customers.find(x => x.id === id);
     switch (b.dataset.act) {
       case 'go': showView(b.dataset.v); break;
+      case 'laporan': bukaLaporan(); break;
       case 'cust-add': customerForm(null); break;
       case 'cust-edit': if (c) customerForm(c); break;
       case 'cust-sell': showView('jual'); $('custSel').value = id; break;
@@ -1346,7 +1749,7 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
   function setLogin(masuk) {
     ketik = ''; dots();
     $('gone').classList.toggle('hidden', masuk);
-    document.querySelectorAll('.wrap,.tabs,.cartbar').forEach(el => { el.inert = !masuk; });
+    document.querySelectorAll('.wrap,.tabs,.cartbar,.rpt').forEach(el => { el.inert = !masuk; });
     try { masuk ? sessionStorage.setItem(SESI, '1') : sessionStorage.removeItem(SESI); } catch (e) {}
   }
   function tekan(k) {
@@ -1365,7 +1768,7 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
   });
   $('btnExit').onclick = async () => {
     if (!await ask('Keluar dari aplikasi?', 'Keluar')) return;
-    resetCart(); showView('jual'); setLogin(false);
+    tutupLaporan(); resetCart(); showView('jual'); setLogin(false);
   };
   let sudah = false;
   try { sudah = !!sessionStorage.getItem(SESI); } catch (e) {}

@@ -323,6 +323,7 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
       <p class="note">Semua data tersimpan di Google Spreadsheet. Jika offline, data dikirim otomatis saat sinyal kembali.</p>
       <div class="rowbtn">
         <button class="btn soft" id="btnSync" type="button">Sinkron sekarang</button>
+        <button class="btn soft" id="btnKunci" type="button">Kunci akses</button>
         <button class="btn soft" id="btnExport" type="button">Cadangkan data</button>
         <button class="btn ghost" id="btnImport" type="button">Pulihkan data</button>
         <button class="btn danger" id="btnClear" type="button">Hapus riwayat penjualan</button>
@@ -519,28 +520,31 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
     clear: table => ({action: 'clear', table})
   };
 
+  // Kunci akses hanya disimpan di HP ini, jangan pernah ditulis di file ini
+  const KUNCI = KEY + '-kunci';
+  const getKunci = () => { try { return localStorage.getItem(KUNCI) || ''; } catch (e) { return window.kunciSementara || ''; } };
+  const setKunci = v => { window.kunciSementara = v; try { localStorage.setItem(KUNCI, v); } catch (e) {} };
+
   function paintSync() {
     const n = db.queue.length;
     const txt = {
       off:  'Hanya di perangkat ini',
       ok:   'Tersambung ke spreadsheet',
       busy: 'Mengirim ke spreadsheet…',
-      fail: (n ? 'Belum terkirim (' + n + ')' : 'Gagal terhubung') + ' · ketuk untuk ulangi'
+      fail: (n ? 'Belum terkirim (' + n + ')' : 'Gagal terhubung') + ' · ketuk untuk ulangi',
+      key:  (getKunci() ? 'Kunci akses salah' : 'Kunci akses belum diisi') + ' · ketuk untuk isi'
     }[syncStatus];
     $('syncState').className = 'sync ' + syncStatus;
     $('syncState').querySelector('span').textContent = txt;
   }
   async function apiPost(payload) {
-    const r = await fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(payload)});
+    const r = await fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({kunci: getKunci()}, payload))});
     const j = await r.json();
     if (!j.ok) throw new Error(j.error || 'Gagal');
     return j;
   }
   async function apiLoad() {
-    const r = await fetch(API_URL + (API_URL.includes('?') ? '&' : '?') + 'action=load&t=' + Date.now());
-    const j = await r.json();
-    if (!j.ok) throw new Error(j.error || 'Gagal');
-    return j;
+    return apiPost({action: 'load'});
   }
   /* Simpan perubahan di perangkat, lalu kirim ke spreadsheet (antre jika offline) */
   function commit(...ops) {
@@ -566,6 +570,7 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
   }
   async function flush() {
     if (!API_URL || syncing) return;
+    if (!getKunci()) { syncStatus = 'key'; paintSync(); return; }
     syncing = true; syncStatus = 'busy'; paintSync();
     try {
       for (;;) {
@@ -580,7 +585,7 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
         break;
       }
       syncStatus = 'ok';
-    } catch (e) { syncStatus = 'fail'; }
+    } catch (e) { syncStatus = e.message === 'KUNCI_SALAH' ? 'key' : 'fail'; }
     syncing = false; paintSync();
   }
   function startSync() {
@@ -594,7 +599,15 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
     window.addEventListener('online', flush);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) flush(); });
   }
-  const manualSync = () => API_URL ? flush() : toast('Alamat spreadsheet (API_URL) belum diisi di index.html');
+  function isiKunci() {
+    openForm({
+      title: 'Kunci akses',
+      html: fld('Kunci dari Apps Script', '<input type="text" name="kunci" required autocomplete="off" autocapitalize="off" spellcheck="false">'),
+      onSubmit(fd) { setKunci(String(fd.get('kunci')).trim()); syncStatus = 'ok'; flush(); }
+    });
+  }
+  $('btnKunci').onclick = isiKunci;
+  const manualSync = () => API_URL ? (!getKunci() || syncStatus === 'key' ? isiKunci() : flush()) : toast('Alamat spreadsheet (API_URL) belum diisi di index.html');
   $('syncState').onclick = manualSync;
   $('btnSync').onclick = manualSync;
 

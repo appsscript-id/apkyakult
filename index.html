@@ -25,13 +25,18 @@ button{cursor:pointer}
 .wrap{max-width:760px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px 210px}
 
 /* Header */
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:22px}
+.top{margin-bottom:20px}
+.top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.top-t{min-width:0}
+.top-bar{display:flex;align-items:center;gap:8px;margin-top:12px}
 .top h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.4px}
 .top p{margin:3px 0 0;color:var(--muted);font-size:13px}
 .today{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:9px 14px;text-align:right;flex:none}
 .today small{display:block;color:var(--muted);font-size:12px}
 .today strong{font-size:18px;font-weight:800}
-.sync{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:2px 0;margin-top:4px;font-size:12px;font-weight:700;color:var(--muted)}
+.sync{flex:1;min-width:0;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);border-radius:11px;padding:8px 11px;font-size:12px;font-weight:700;color:var(--muted);text-align:left}
+.sync span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sync i{flex:none}
 .sync i{width:8px;height:8px;border-radius:50%;background:#9AA5BC}
 .sync.ok i{background:var(--green)}.sync.busy i{background:#F5A01A}.sync.fail i{background:var(--red)}.sync.fail{color:var(--red)}
 
@@ -165,7 +170,7 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1F4FB41f
 input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:4px}
 .edit .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .vedit{margin-bottom:12px;margin-top:0}
-.exit{border:0;background:#FDECEE;color:var(--red);border-radius:11px;padding:7px 14px;font-weight:800;font-size:13px;margin-top:8px}
+.exit{flex:none;border:0;background:#FDECEE;color:var(--red);border-radius:11px;padding:8px 13px;font-weight:800;font-size:13px}
 .side{display:flex;flex-direction:column;align-items:flex-end;flex:none}
 .unit{margin-bottom:12px}
 .vcard.out .tap{opacity:.5;filter:grayscale(.7)}
@@ -191,18 +196,21 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
 
 
 /* Laporan formal */
-.sidebtns{display:flex;gap:6px;margin-top:8px}
-.sidebtns .exit{margin-top:0}
-.lapbtn{border:0;background:var(--blue-soft);color:var(--blue);border-radius:11px;padding:7px 14px;font-weight:800;font-size:13px}
+.lapbtn{flex:none;display:inline-flex;align-items:center;gap:5px;border:0;background:var(--blue-soft);color:var(--blue);border-radius:11px;padding:8px 12px;font-weight:800;font-size:13px}
+.lapbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 body.lap-on{overflow:hidden}
 .rpt{position:fixed;inset:0;z-index:20;background:#fff;overflow:auto;-webkit-overflow-scrolling:touch}
 .rpt-bar{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #E3E8F1;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
-.rpt-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:820px;margin:0 auto}
+.rpt-row{display:flex;gap:8px;align-items:center;max-width:820px;margin:0 auto}
 .rpt-row+.rpt-row{margin-top:8px}
-.rpt-row .grow{flex:1}
-.rpt-row select,.rpt-row input{width:auto;flex:1 1 150px;padding:9px 12px;border-radius:12px}
-.rpt-body{padding:16px 12px 40px;background:#fff}
-@media(max-width:440px){.rpt-t{visibility:hidden}.paper{padding:16px 12px;font-size:12px}.rpt-body{padding:10px 8px 30px}}
+.rpt-row .grow{flex:1;font-size:16px}
+.rpt-sel{display:grid;grid-template-columns:1.25fr 1fr}
+.rpt-date{display:grid;grid-template-columns:1fr auto 1fr}
+.rpt-row select,.rpt-row input{width:100%;min-width:0;padding:10px 12px;border-radius:12px;font-size:14px}
+.rpt-act{position:fixed;left:0;right:0;bottom:0;z-index:3;background:#fff;border-top:1px solid #E3E8F1;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  display:grid;grid-template-columns:1fr 2fr;gap:10px;box-shadow:0 -6px 18px rgba(20,33,61,.06)}
+.rpt-act .btn{padding:13px 10px;font-size:15px}
+.rpt-body{padding:16px 12px calc(96px + env(safe-area-inset-bottom));background:#fff}
 .paper{max-width:210mm;margin:0 auto;background:#fff;color:#141414;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.45;padding:12mm 12mm 16mm;border:1px solid #E3E8F1}
 .kop{text-align:center;border-bottom:3px double #141414;padding-bottom:6px;margin-bottom:14px}
 .kop-n{font-size:20px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
@@ -221,9 +229,27 @@ body.lap-on{overflow:hidden}
 .rt.sum td.r{font-weight:700}
 .rt .r{text-align:right;white-space:nowrap}.rt .c{text-align:center}
 .kosong{font-style:italic;margin:4px 0 8px}
-.ttd{display:flex;justify-content:space-between;margin-top:28px;text-align:center;break-inside:avoid;page-break-inside:avoid}
-.ttd>div{width:45%}
-.ttd .sp{height:62px}
+.ttd{width:100%;border-collapse:collapse;margin-top:26px;table-layout:fixed;break-inside:avoid;page-break-inside:avoid}
+.ttd td{width:50%;text-align:center;vertical-align:bottom;padding:1px 4px;line-height:1.5}
+.ttd .sp td{height:64px}
+.ttd .nm td{font-weight:700}
+.ttd .nm span{display:inline-block;min-width:62%;border-bottom:1px solid #141414;padding:0 4px 1px}
+.ttd .nm span.kosong{border-bottom:1px dotted #141414}
+@media screen and (max-width:600px){
+  .rpt-body{padding:8px 6px calc(92px + env(safe-area-inset-bottom))}
+  .paper{padding:16px 10px 22px;font-size:12px}
+  .kop-n{font-size:16px}.kop-a{font-size:11px}
+  .jdl{font-size:14px}.per{font-size:11.5px;margin-bottom:10px}
+  .info{font-size:11.5px}
+  .paper h4{font-size:12.5px;margin:14px 0 5px}
+  .rt{font-size:10px;line-height:1.3}
+  .rt th,.rt td{padding:3px 3px}
+  .rt th{font-size:9.5px}
+  .rt.sum{width:100%;min-width:0;font-size:11.5px}
+  .rt.sum td{padding:5px 7px}
+  .ttd{font-size:11.5px}
+  .ttd .sp td{height:56px}
+}
 @media print{
   @page{size:A4 portrait;margin:15mm}
   body{background:#fff}
@@ -236,6 +262,26 @@ body.lap-on{overflow:hidden}
   .rt thead{display:table-header-group}
   .rt tr{break-inside:avoid;page-break-inside:avoid}
 }
+/* Rapi di HP */
+.chip{white-space:nowrap}
+.tx .row b:first-child{min-width:0;overflow-wrap:anywhere}
+.item .chip{align-self:flex-start;margin-top:2px}
+#route .tx .foot{display:block}
+#route .tx .foot>.muted{display:block;font-size:13px}
+#route .tx .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:6px;margin-top:8px}
+#route .tx .acts .btn{padding:9px 6px}
+.edit .cols .field:first-child{grid-column:1/-1}
+#view-atur .rowbtn{display:grid;grid-template-columns:1fr 1fr}
+#view-atur .rowbtn .btn{padding:11px 8px;font-size:13.5px}
+#view-atur .rowbtn .btn.danger{grid-column:1/-1}
+@media(max-width:420px){
+  .wrap{padding-left:14px;padding-right:14px}
+  .top h1{font-size:23px}
+  .today{padding:8px 12px}.today strong{font-size:16px}
+  .stat strong{font-size:20px}.stat.wide strong{font-size:26px}
+  .tx,.item{padding:13px 14px}
+  .dialog{padding:20px 18px}
+}
 @media(max-width:380px){.edit .cols{grid-template-columns:1fr 1fr}.edit .cols .field:last-child{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -243,11 +289,15 @@ body.lap-on{overflow:hidden}
 <body>
 <div class="wrap">
   <header class="top">
-    <div>
-      <h1>Sales Yakult</h1><p id="todayDate"></p>
-      <button class="sync off" id="syncState" type="button"><i></i><span>Hanya di perangkat ini</span></button>
+    <div class="top-row">
+      <div class="top-t"><h1>Sales Yakult</h1><p id="todayDate"></p></div>
+      <div class="today"><small>Hari ini</small><strong id="todayTotal">Rp 0</strong></div>
     </div>
-    <div class="side"><div class="today"><small>Hari ini</small><strong id="todayTotal">Rp 0</strong></div><div class="sidebtns"><button class="lapbtn" id="btnLaporan" type="button">Laporan</button><button class="exit" id="btnExit" type="button">Keluar</button></div></div>
+    <div class="top-bar">
+      <button class="sync off" id="syncState" type="button"><i></i><span>Hanya di perangkat ini</span></button>
+      <button class="lapbtn" id="btnLaporan" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Laporan</button>
+      <button class="exit" id="btnExit" type="button">Keluar</button>
+    </div>
   </header>
 
   <!-- JUAL -->
@@ -409,21 +459,23 @@ body.lap-on{overflow:hidden}
     <div class="rpt-row">
       <button class="back" id="rptBack" type="button">‹ Kembali</button><b class="grow rpt-t">Laporan</b>
       <button class="btn ghost sm" id="rptProfil" type="button">Identitas</button>
-      <button class="btn ghost sm" id="rptPrint" type="button">Cetak</button>
-      <button class="btn red sm" id="rptPdf" type="button">Simpan PDF</button>
     </div>
-    <div class="rpt-row">
+    <div class="rpt-row rpt-sel">
       <select id="rptJenis" aria-label="Jenis laporan"></select>
       <select id="rptPreset" aria-label="Periode">
         <option value="day">Hari ini</option><option value="month">Bulan ini</option><option value="lastmonth">Bulan lalu</option>
         <option value="custom">Pilih tanggal…</option><option value="all">Semua data</option>
       </select>
     </div>
-    <div class="rpt-row hidden" id="rptCustom">
+    <div class="rpt-row rpt-date hidden" id="rptCustom">
       <input type="date" id="rptDari" aria-label="Dari tanggal"><span>s.d.</span><input type="date" id="rptSampai" aria-label="Sampai tanggal">
     </div>
   </div>
   <div class="rpt-body" id="rptBody"></div>
+  <div class="rpt-act">
+    <button class="btn ghost" id="rptPrint" type="button">Cetak</button>
+    <button class="btn red" id="rptPdf" type="button">Simpan PDF (A4)</button>
+  </div>
 </div>
 
 <div class="gone" id="gone"><h2>Sales Yakult</h2><p class="muted">Masukkan PIN</p><div class="pin" id="pinDots" aria-live="polite"></div>
@@ -1580,13 +1632,15 @@ body.lap-on{overflow:hidden}
 
   const huruf = i => String.fromCharCode(65 + i);
   function htmlLaporan(M) {
-    const pr = M.profil, ttd = n => n ? `<b><u>${esc(n)}</u></b>` : '<b>( ................................ )</b>';
+    const pr = M.profil, ttd = n => n ? `<span>${esc(n)}</span>` : '<span class="kosong">&nbsp;</span>';
     const tabel = (t, i) => {
-      const al = c => c.a === 'r' ? ' class="r"' : c.a === 'c' ? ' class="c"' : '';
+      const hdIdx = t.kolom[0] === NO ? 1 : 0;   // kolom judul kartu di tampilan HP
+      const al = (c, v, foot, j, n) => { const k = [c === NO ? 'no' : '', j === hdIdx ? 'hd' : '', c.a === 'r' ? 'r' : c.a === 'c' ? 'c' : '', foot && v === 'Jumlah' ? 'jl' : ''].filter(Boolean).join(' ');
+        return (k ? ` class="${k}"` : '') + ` data-l="${esc(c.h)}"` + (j === hdIdx && hdIdx && n ? ` data-n="${n}. "` : ''); };
       return `<h4>${huruf(i + 1)}. ${esc(t.judul)}</h4>` + (!t.baris.length ? `<p class="kosong">${esc(t.kosong || 'Tidak ada data.')}</p>` :
-        `<div class="tw"><table class="rt"><thead><tr>${t.kolom.map(c => `<th>${esc(c.h)}</th>`).join('')}</tr></thead>
-         <tbody>${t.baris.map(r => `<tr>${r.map((v, j) => `<td${al(t.kolom[j])}>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>
-         ${t.total ? `<tfoot><tr>${t.total.map((v, j) => `<td${al(t.kolom[j])}>${esc(v)}</td>`).join('')}</tr></tfoot>` : ''}</table></div>`);
+        `<div class="tw"><table class="rt data"><thead><tr>${t.kolom.map(c => `<th>${esc(c.h)}</th>`).join('')}</tr></thead>
+         <tbody>${t.baris.map(r => `<tr>${r.map((v, j) => `<td${al(t.kolom[j], v, 0, j, r[0])}>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>
+         ${t.total ? `<tfoot><tr>${t.total.map((v, j) => `<td${al(t.kolom[j], v, 1, j)}>${esc(v)}</td>`).join('')}</tr></tfoot>` : ''}</table></div>`);
     };
     return `<div class="paper">
       <div class="kop"><div class="kop-n">${esc(pr.usaha || 'Sales Yakult')}</div>${pr.alamat ? `<div class="kop-a">${esc(pr.alamat)}</div>` : ''}</div>
@@ -1595,7 +1649,10 @@ body.lap-on{overflow:hidden}
       <h4>A. Ringkasan</h4>
       <table class="rt sum"><tbody>${M.ringkasan.map(([l, v]) => `<tr><td>${esc(l)}</td><td class="r">${esc(v)}</td></tr>`).join('')}</tbody></table>
       ${M.tabel.map(tabel).join('')}
-      <div class="ttd"><div><br>Mengetahui,<div class="sp"></div>${ttd(pr.atasan)}</div><div>${esc(M.ttdTanggal)}<br>Dibuat oleh,<div class="sp"></div>${ttd(pr.sales)}</div></div>
+      <table class="ttd"><tr><td></td><td>${esc(M.ttdTanggal)}</td></tr>
+        <tr><td>Mengetahui,</td><td>Dibuat oleh,</td></tr>
+        <tr class="sp"><td></td><td></td></tr>
+        <tr class="nm"><td>${ttd(pr.atasan)}</td><td>${ttd(pr.sales)}</td></tr></table>
     </div>`;
   }
 
@@ -1686,8 +1743,11 @@ body.lap-on{overflow:hidden}
     doc.text('Mengetahui,', 55, y, {align: 'center'}); doc.text('Dibuat oleh,', 155, y, {align: 'center'}); y += 24;
     doc.setFont('helvetica', 'bold');
     [[55, pr.atasan], [155, pr.sales]].forEach(([x, n]) => {
-      const s = n || '( ................................ )'; doc.text(s, x, y, {align: 'center'});
-      if (n) { const w = doc.getTextWidth(s); doc.setLineWidth(0.2).line(x - w / 2, y + 0.8, x + w / 2, y + 0.8); }
+      const w = Math.max(50, n ? doc.getTextWidth(n) + 6 : 0);
+      if (n) doc.text(n, x, y, {align: 'center'});
+      doc.setLineWidth(0.25);
+      if (n) doc.line(x - w / 2, y + 1.2, x + w / 2, y + 1.2);
+      else { doc.setLineDashPattern([0.6, 0.8], 0); doc.line(x - w / 2, y + 1.2, x + w / 2, y + 1.2); doc.setLineDashPattern([], 0); }
     });
     const n = doc.getNumberOfPages();
     for (let p = 1; p <= n; p++) {
@@ -1709,7 +1769,7 @@ body.lap-on{overflow:hidden}
       toast('Gagal memuat pembuat PDF (perlu internet). Memakai Cetak → Simpan sebagai PDF.');
       setTimeout(() => window.print(), 600);
     }
-    b.disabled = false; b.textContent = 'Simpan PDF';
+    b.disabled = false; b.textContent = 'Simpan PDF (A4)';
   };
 
   /* ================= Navigasi & aksi ================= */

@@ -442,7 +442,7 @@ body.lap-on{overflow:hidden}
   const API_URL = 'https://script.google.com/macros/s/AKfycbxVTJcZw0mPBpJ1rnUKqKuKCr3Q1O0HJ1AZut1G6J4kcmJtwL7PSTAp8Wvx-ALSI6zM/exec';
 
   const PACK = 5;   // isi 1 pack
-  const TABLES = ['variants', 'customers', 'sales', 'payments', 'stockmoves', 'returns', 'targets', 'visits', 'orders'];
+  const TABLES = ['variants', 'customers', 'sales', 'payments', 'stockmoves', 'returns', 'targets', 'visits', 'orders', 'profil'];
   const DEFAULTS = () => ({
     variants: [
       {id:'v1', name:'Yakult Original',      price:2500, color:'#2F5DB8', img:'', src:'img/original.png'},
@@ -450,7 +450,7 @@ body.lap-on{overflow:hidden}
       {id:'v3', name:'Yakult Rasa Mangga',   price:3000, color:'#F5A01A', img:'', src:'img/mangga.png'},
       {id:'v4', name:'Yakult Rasa Stroberi', price:3000, color:'#E5457A', img:'', src:'img/stroberi.png'}
     ],
-    customers: [], sales: [], payments: [], stockmoves: [], returns: [], targets: [], visits: [], orders: [],
+    customers: [], sales: [], payments: [], stockmoves: [], returns: [], targets: [], visits: [], orders: [], profil: [],
     queue: [], synced: false
   });
 
@@ -1367,9 +1367,26 @@ body.lap-on{overflow:hidden}
   };
 
   /* ================= Laporan formal + Simpan PDF (A4) ================= */
-  const PROFIL = KEY + '-profil';
-  const getProfil = () => { try { return Object.assign({usaha: 'Sales Yakult', alamat: '', sales: '', kota: '', atasan: ''}, JSON.parse(localStorage.getItem(PROFIL) || '{}')); } catch (e) { return window.profilSementara || {usaha: 'Sales Yakult', alamat: '', sales: '', kota: '', atasan: ''}; } };
-  const setProfil = p => { window.profilSementara = p; try { localStorage.setItem(PROFIL, JSON.stringify(p)); } catch (e) {} };
+  /* Identitas laporan disimpan di sheet YAKULT_PROFIL, jadi sama di semua perangkat */
+  const PROFIL_DEF = {usaha: 'Sales Yakult', alamat: '', sales: '', kota: '', atasan: ''};
+  const getProfil = () => Object.assign({}, PROFIL_DEF, db.profil[0] || {});
+  const setProfil = p => {
+    const rec = Object.assign({id: 'profil'}, p);
+    db.profil = [rec];
+    commit(OPS.put('profil', [rec]));
+  };
+  /* Pindahkan identitas lama (dulu hanya tersimpan di perangkat ini) ke spreadsheet satu kali */
+  try {
+    const lama = localStorage.getItem(KEY + '-profil');
+    if (lama) {
+      if (!db.profil.length) {
+        db.profil = [Object.assign({id: 'profil'}, PROFIL_DEF, JSON.parse(lama))];
+        if (API_URL) db.queue.push(OPS.put('profil', db.profil));
+        save();
+      }
+      localStorage.removeItem(KEY + '-profil');
+    }
+  } catch (e) {}
 
   const JENIS = [
     ['rekap', 'Rekapitulasi Umum'], ['penjualan', 'Penjualan'], ['pembayaran', 'Pembayaran & Piutang'], ['pelanggan', 'Pelanggan'],

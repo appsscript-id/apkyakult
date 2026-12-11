@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F5FA">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Sales Yakult</title>
+<title>Aplikasi Management Penjualan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -28,17 +28,12 @@ button{cursor:pointer}
 .top{margin-bottom:20px}
 .top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .top-t{min-width:0}
-.top-bar{display:flex;align-items:center;gap:8px;margin-top:12px}
-.top h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.4px}
+.top-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:12px}
+.top h1{margin:0;font-size:22px;line-height:1.2;font-weight:800;letter-spacing:-.4px}
 .top p{margin:3px 0 0;color:var(--muted);font-size:13px}
 .today{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:9px 14px;text-align:right;flex:none}
 .today small{display:block;color:var(--muted);font-size:12px}
 .today strong{font-size:18px;font-weight:800}
-.sync{flex:1;min-width:0;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);border-radius:11px;padding:8px 11px;font-size:12px;font-weight:700;color:var(--muted);text-align:left}
-.sync span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sync i{flex:none}
-.sync i{width:8px;height:8px;border-radius:50%;background:#9AA5BC}
-.sync.ok i{background:var(--green)}.sync.busy i{background:#F5A01A}.sync.fail i{background:var(--red)}.sync.fail{color:var(--red)}
 
 h2{margin:0 0 12px;font-size:16px;font-weight:800}
 h3{margin:0 0 14px;font-size:18px;font-weight:800}
@@ -207,10 +202,9 @@ body.lap-on{overflow:hidden}
 .rpt-sel{display:grid;grid-template-columns:1.25fr 1fr}
 .rpt-date{display:grid;grid-template-columns:1fr auto 1fr}
 .rpt-row select,.rpt-row input{width:100%;min-width:0;padding:10px 12px;border-radius:12px;font-size:14px}
-.rpt-act{position:fixed;left:0;right:0;bottom:0;z-index:3;background:#fff;border-top:1px solid #E3E8F1;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
-  display:grid;grid-template-columns:1fr 2fr;gap:10px;box-shadow:0 -6px 18px rgba(20,33,61,.06)}
-.rpt-act .btn{padding:13px 10px;font-size:15px}
-.rpt-body{padding:16px 12px calc(96px + env(safe-area-inset-bottom));background:#fff}
+.rpt-act{display:grid;grid-template-columns:1fr 2fr}
+.rpt-act .btn{padding:11px 10px;font-size:15px}
+.rpt-body{padding:16px 12px calc(24px + env(safe-area-inset-bottom));background:#fff}
 .paper{max-width:210mm;margin:0 auto;background:#fff;color:#141414;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.45;padding:12mm 12mm 16mm;border:1px solid #E3E8F1}
 .kop{text-align:center;border-bottom:3px double #141414;padding-bottom:6px;margin-bottom:14px}
 .kop-n{font-size:20px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
@@ -236,7 +230,7 @@ body.lap-on{overflow:hidden}
 .ttd .nm span{display:inline-block;min-width:62%;border-bottom:1px solid #141414;padding:0 4px 1px}
 .ttd .nm span.kosong{border-bottom:1px dotted #141414}
 @media screen and (max-width:600px){
-  .rpt-body{padding:8px 6px calc(92px + env(safe-area-inset-bottom))}
+  .rpt-body{padding:8px 6px calc(20px + env(safe-area-inset-bottom))}
   .paper{padding:16px 10px 22px;font-size:12px}
   .kop-n{font-size:16px}.kop-a{font-size:11px}
   .jdl{font-size:14px}.per{font-size:11.5px;margin-bottom:10px}
@@ -276,7 +270,7 @@ body.lap-on{overflow:hidden}
 #view-atur .rowbtn .btn.danger{grid-column:1/-1}
 @media(max-width:420px){
   .wrap{padding-left:14px;padding-right:14px}
-  .top h1{font-size:23px}
+  .top h1{font-size:19px}
   .today{padding:8px 12px}.today strong{font-size:16px}
   .stat strong{font-size:20px}.stat.wide strong{font-size:26px}
   .tx,.item{padding:13px 14px}
@@ -290,11 +284,10 @@ body.lap-on{overflow:hidden}
 <div class="wrap">
   <header class="top">
     <div class="top-row">
-      <div class="top-t"><h1>Sales Yakult</h1><p id="todayDate"></p></div>
+      <div class="top-t"><h1>Aplikasi Management Penjualan</h1><p id="todayDate"></p></div>
       <div class="today"><small>Hari ini</small><strong id="todayTotal">Rp 0</strong></div>
     </div>
     <div class="top-bar">
-      <button class="sync off" id="syncState" type="button"><i></i><span>Hanya di perangkat ini</span></button>
       <button class="lapbtn" id="btnLaporan" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Laporan</button>
       <button class="exit" id="btnExit" type="button">Keluar</button>
     </div>
@@ -470,15 +463,15 @@ body.lap-on{overflow:hidden}
     <div class="rpt-row rpt-date hidden" id="rptCustom">
       <input type="date" id="rptDari" aria-label="Dari tanggal"><span>s.d.</span><input type="date" id="rptSampai" aria-label="Sampai tanggal">
     </div>
+    <div class="rpt-row rpt-act">
+      <button class="btn ghost" id="rptPrint" type="button">Cetak</button>
+      <button class="btn red" id="rptPdf" type="button">Simpan PDF (A4)</button>
+    </div>
   </div>
   <div class="rpt-body" id="rptBody"></div>
-  <div class="rpt-act">
-    <button class="btn ghost" id="rptPrint" type="button">Cetak</button>
-    <button class="btn red" id="rptPdf" type="button">Simpan PDF (A4)</button>
-  </div>
 </div>
 
-<div class="gone" id="gone"><h2>Sales Yakult</h2><p class="muted">Masukkan PIN</p><div class="pin" id="pinDots" aria-live="polite"></div>
+<div class="gone" id="gone"><h2>Aplikasi Management Penjualan</h2><p class="muted">Masukkan PIN</p><div class="pin" id="pinDots" aria-live="polite"></div>
 <div class="pad" id="pad"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="modalRoot"></div>
@@ -647,18 +640,6 @@ body.lap-on{overflow:hidden}
   const getKunci = () => { try { return localStorage.getItem(KUNCI) || ''; } catch (e) { return window.kunciSementara || ''; } };
   const setKunci = v => { window.kunciSementara = v; try { localStorage.setItem(KUNCI, v); } catch (e) {} };
 
-  function paintSync() {
-    const n = db.queue.length;
-    const txt = {
-      off:  'Hanya di perangkat ini',
-      ok:   'Tersambung ke spreadsheet',
-      busy: 'Mengirim ke spreadsheet…',
-      fail: (n ? 'Belum terkirim (' + n + ')' : 'Gagal terhubung') + ' · ketuk untuk ulangi',
-      key:  (getKunci() ? 'Kunci akses salah' : 'Kunci akses belum diisi') + ' · ketuk untuk isi'
-    }[syncStatus];
-    $('syncState').className = 'sync ' + syncStatus;
-    $('syncState').querySelector('span').textContent = txt;
-  }
   async function apiPost(payload) {
     const r = await fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({kunci: getKunci()}, payload))});
     const j = await r.json();
@@ -692,8 +673,8 @@ body.lap-on{overflow:hidden}
   }
   async function flush() {
     if (!API_URL || syncing) return;
-    if (!getKunci()) { syncStatus = 'key'; paintSync(); return; }
-    syncing = true; syncStatus = 'busy'; paintSync();
+    if (!getKunci()) { syncStatus = 'key'; return; }
+    syncing = true; syncStatus = 'busy';
     try {
       for (;;) {
         while (db.queue.length) {
@@ -708,10 +689,9 @@ body.lap-on{overflow:hidden}
       }
       syncStatus = 'ok';
     } catch (e) { syncStatus = e.message === 'KUNCI_SALAH' ? 'key' : 'fail'; }
-    syncing = false; paintSync();
+    syncing = false;
   }
   function startSync() {
-    paintSync();
     if (!API_URL) return;
     if (!db.synced) {                       // pertama kali tersambung: kirim data lama di perangkat
       TABLES.filter(k => k !== 'variants' && db[k].length).forEach(k => db.queue.push(OPS.put(k, db[k])));
@@ -725,12 +705,16 @@ body.lap-on{overflow:hidden}
     openForm({
       title: 'Kunci akses',
       html: fld('Kunci dari Apps Script', '<input type="text" name="kunci" required autocomplete="off" autocapitalize="off" spellcheck="false">'),
-      onSubmit(fd) { setKunci(String(fd.get('kunci')).trim()); syncStatus = 'ok'; flush(); }
+      onSubmit(fd) { setKunci(String(fd.get('kunci')).trim()); syncStatus = 'ok'; flush().then(kabarSinkron); }
     });
   }
   $('btnKunci').onclick = isiKunci;
-  const manualSync = () => API_URL ? (!getKunci() || syncStatus === 'key' ? isiKunci() : flush()) : toast('Alamat spreadsheet (API_URL) belum diisi di index.html');
-  $('syncState').onclick = manualSync;
+  /* Hasil sinkron manual ditampilkan sebagai pesan singkat */
+  const kabarSinkron = () => toast({
+    ok: 'Data sudah tersinkron', busy: 'Sedang mengirim data…', key: 'Kunci akses salah atau belum diisi',
+    fail: 'Gagal terhubung, coba lagi saat ada sinyal'
+  }[syncStatus] || 'Hanya di perangkat ini');
+  const manualSync = () => API_URL ? (!getKunci() || syncStatus === 'key' ? isiKunci() : flush().then(kabarSinkron)) : toast('Alamat spreadsheet (API_URL) belum diisi di index.html');
   $('btnSync').onclick = manualSync;
 
   /* ================= Tampilan umum ================= */
@@ -1420,8 +1404,12 @@ body.lap-on{overflow:hidden}
 
   /* ================= Laporan formal + Simpan PDF (A4) ================= */
   /* Identitas laporan disimpan di sheet YAKULT_PROFIL, jadi sama di semua perangkat */
-  const PROFIL_DEF = {usaha: 'Sales Yakult', alamat: '', sales: '', kota: '', atasan: ''};
-  const getProfil = () => Object.assign({}, PROFIL_DEF, db.profil[0] || {});
+  const PROFIL_DEF = {usaha: 'Aplikasi Management Penjualan', alamat: '', sales: '', kota: '', atasan: ''};
+  const getProfil = () => {
+    const p = Object.assign({}, PROFIL_DEF, db.profil[0] || {});
+    if (p.usaha === 'Sales Yakult') p.usaha = PROFIL_DEF.usaha;   // nama bawaan lama
+    return p;
+  };
   const setProfil = p => {
     const rec = Object.assign({id: 'profil'}, p);
     db.profil = [rec];
@@ -1643,7 +1631,7 @@ body.lap-on{overflow:hidden}
          ${t.total ? `<tfoot><tr>${t.total.map((v, j) => `<td${al(t.kolom[j], v, 1, j)}>${esc(v)}</td>`).join('')}</tr></tfoot>` : ''}</table></div>`);
     };
     return `<div class="paper">
-      <div class="kop"><div class="kop-n">${esc(pr.usaha || 'Sales Yakult')}</div>${pr.alamat ? `<div class="kop-a">${esc(pr.alamat)}</div>` : ''}</div>
+      <div class="kop"><div class="kop-n">${esc(pr.usaha || PROFIL_DEF.usaha)}</div>${pr.alamat ? `<div class="kop-a">${esc(pr.alamat)}</div>` : ''}</div>
       <div class="jdl">${esc(M.judul.toUpperCase())}</div><div class="per">${esc(M.periode)}</div>
       <table class="info"><tr><td>Nama sales</td><td>:</td><td>${esc(pr.sales || '-')}</td></tr><tr><td>Tanggal cetak</td><td>:</td><td>${esc(M.cetak)}</td></tr></table>
       <h4>A. Ringkasan</h4>
@@ -1683,12 +1671,12 @@ body.lap-on{overflow:hidden}
     const p = getProfil(), inp = (n, ph) => `<input type="text" name="${n}" maxlength="80" value="${esc(p[n])}" placeholder="${ph}">`;
     openForm({
       title: 'Identitas laporan',
-      html: fld('Nama usaha / kop laporan', inp('usaha', 'Sales Yakult')) + fld('Alamat / wilayah (boleh kosong)', inp('alamat', 'Jl. ... / Wilayah ...')) +
+      html: fld('Nama usaha / kop laporan', inp('usaha', PROFIL_DEF.usaha)) + fld('Alamat / wilayah (boleh kosong)', inp('alamat', 'Jl. ... / Wilayah ...')) +
             fld('Nama sales (pembuat laporan)', inp('sales', 'Nama Anda')) + fld('Kota tanda tangan', inp('kota', 'Contoh: Bandung')) +
             fld('Nama atasan / mengetahui (boleh kosong)', inp('atasan', 'Kosongkan untuk tanda tangan manual')),
       onSubmit(fd) {
         const n = {}; ['usaha', 'alamat', 'sales', 'kota', 'atasan'].forEach(k => { n[k] = String(fd.get(k) || '').trim(); });
-        if (!n.usaha) n.usaha = 'Sales Yakult';
+        if (!n.usaha) n.usaha = PROFIL_DEF.usaha;
         setProfil(n); toast('Identitas laporan disimpan'); renderLaporan();
       }
     });
@@ -1710,7 +1698,7 @@ body.lap-on{overflow:hidden}
     let y = 16;
     const butuh = h => { if (y + h > BAWAH) { doc.addPage(); y = 18; } };
     doc.setTextColor(20);
-    doc.setFont('helvetica', 'bold').setFontSize(15).text((pr.usaha || 'Sales Yakult').toUpperCase(), C, y, {align: 'center'}); y += 5.5;
+    doc.setFont('helvetica', 'bold').setFontSize(15).text((pr.usaha || PROFIL_DEF.usaha).toUpperCase(), C, y, {align: 'center'}); y += 5.5;
     if (pr.alamat) { doc.setFont('helvetica', 'normal').setFontSize(9.5).text(pr.alamat, C, y, {align: 'center'}); y += 4.5; }
     doc.setDrawColor(20).setLineWidth(0.7).line(L, y, R, y); doc.setLineWidth(0.2).line(L, y + 1, R, y + 1); y += 8;
     doc.setFont('helvetica', 'bold').setFontSize(12.5).text(M.judul.toUpperCase(), C, y, {align: 'center'}); y += 5.5;

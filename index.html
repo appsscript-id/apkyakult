@@ -173,6 +173,7 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
 .pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px}
 .pad button{height:64px;border-radius:20px;border:1px solid var(--line);background:#fff;font-size:22px;font-weight:800}
 .remind{background:var(--amber-soft);border-radius:20px;padding:14px 14px 4px;margin-bottom:18px}
+.days{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:12px;font-weight:700}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .gone{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:24px}
 .note{color:var(--muted);font-size:13px;margin:0 0 12px}
@@ -205,6 +206,7 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
   <!-- JUAL -->
   <section id="view-jual" data-view="jual">
     <div id="remind"></div>
+    <div id="route"></div>
     <h2>Pilih Yakult yang dijual</h2>
     <div class="seg unit" id="unitSeg">
       <button type="button" data-v="pcs" class="on">Pcs</button>
@@ -613,6 +615,7 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
 
   /* ================= Tampilan umum ================= */
   function updateHeader() {
+    renderRoute();
     renderReminder();
     const today = dayKey(new Date());
     $('todayTotal').textContent = rp(sum(db.sales.filter(s => dayKey(s.ts) === today), s => s.total));
@@ -687,13 +690,46 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
           const p = {id: uid(), ts, saleId: sale.id, cid: o.cid, customer: o.customer, jumlah: o.total, metode: metodeBayar, ket: 'Pesanan'};
           db.payments.push(p); ops.push(OPS.put('payments', [p]));
         }
-        commit(...ops); toast('Pesanan terkirim'); renderCurrent(); updateHeader(); updateCart();
+        commit(...ops, ...autoVisit(sale)); toast('Pesanan terkirim'); renderCurrent(); updateHeader(); updateCart();
       }
     });
   }
   async function deleteOrder(id) {
     if (!await ask('Hapus pesanan ini?', 'Hapus')) return;
     db.orders = db.orders.filter(x => x.id !== id); commit(OPS.del('orders', [id])); renderCurrent(); updateHeader();
+  }
+
+  /* ---------- Kunjungan hari ini ---------- */
+  const HARI = [[1, 'Sen'], [2, 'Sel'], [3, 'Rab'], [4, 'Kam'], [5, 'Jum'], [6, 'Sab'], [0, 'Min']];
+  const hariOf = c => String(c.hari || '').split(',').filter(Boolean);
+  const visitToday = cid => db.visits.find(v => v.cid === cid && dayKey(v.ts) === dayKey(new Date()));
+  function renderRoute() {
+    const hari = String(new Date().getDay());
+    const semua = db.customers.filter(c => hariOf(c).includes(hari)).sort((a, b) => String(a.alamat).localeCompare(String(b.alamat)));
+    const sisaList = semua.filter(c => !visitToday(c.id));
+    const btn = (act, c, label, cls) => `<button class="btn ${cls} sm" data-act="${act}" data-id="${c.id}" type="button">${label}</button>`;
+    $('route').innerHTML = !semua.length ? '' : `<div class="panel" style="margin:0 0 18px"><h2>Kunjungan hari ini</h2>
+      <p class="muted">${semua.length - sisaList.length} dari ${semua.length} selesai</p>
+      ${sisaList.map(c => `<div class="tx"><b>${esc(c.name)}</b><div class="items">${esc(c.alamat || '')}</div>
+        <div class="foot"><span></span><div class="acts">${btn('cust-sell', c, 'Beli', '')}${btn('route-none', c, 'Tidak ada', 'soft')}${btn('route-no', c, 'Tidak beli', 'ghost')}</div></div></div>`).join('')}</div>`;
+  }
+  function quickVisit(cid, hasil) {
+    const cu = db.customers.find(c => c.id === cid); if (!cu || visitToday(cid)) return;
+    const v = {id: uid(), ts: nowISO(), cid, customer: cu.name, tujuan: 'Penjualan', hasil, ket: ''};
+    db.visits.push(v); commit(OPS.put('visits', [v]));
+    toast('Dicatat: ' + cu.name); renderRoute();
+  }
+  /* Penjualan ke pelanggan terdaftar = kunjungan (maksimal satu per pelanggan per hari) */
+  function autoVisit(sale) {
+    if (!sale.cid) return [];
+    let v = db.visits.find(x => x.cid === sale.cid && dayKey(x.ts) === dayKey(sale.ts));
+    if (v && v.hasil === 'Berhasil menjual') return [];
+    if (v) v.hasil = 'Berhasil menjual';
+    else {
+      v = {id: 'a-' + sale.id, ts: sale.ts, cid: sale.cid, customer: sale.customer, tujuan: 'Penjualan', hasil: 'Berhasil menjual', ket: 'Otomatis'};
+      db.visits.push(v);
+    }
+    return [OPS.put('visits', [v])];
   }
 
   function renderAll() {
@@ -806,7 +842,7 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
       const p = {id: uid(), ts, saleId: sale.id, cid: sale.cid, customer: sale.customer, jumlah: total, metode, ket: ''};
       db.payments.push(p); ops.push(OPS.put('payments', [p]));
     }
-    commit(...ops);
+    commit(...ops, ...autoVisit(sale));
     toast('Tersimpan · ' + rp(total));
     resetCart(); updateHeader();
   };
@@ -836,16 +872,19 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
       title: c ? 'Ubah pelanggan' : 'Pelanggan baru',
       html: fld('Nama', `<input type="text" name="name" required maxlength="40" value="${esc(c?.name)}">`) +
             fld('No. HP', `<input type="tel" name="hp" maxlength="20" value="${esc(c?.hp)}" inputmode="tel">`) +
-            fld('Alamat', `<input type="text" name="alamat" maxlength="80" value="${esc(c?.alamat)}">`),
+            fld('Alamat', `<input type="text" name="alamat" maxlength="80" value="${esc(c?.alamat)}">`) +
+            '<label>Hari kunjungan</label><div class="days">' + HARI.map(([n, h]) =>
+              `<label><input type="checkbox" name="hari" value="${n}" ${c && hariOf(c).includes(String(n)) ? 'checked' : ''}> ${h}</label>`).join('') + '</div>',
       onSubmit(fd) {
         const rec = c || {id: uid(), ts: nowISO()};
         rec.name = String(fd.get('name')).trim();
         rec.hp = String(fd.get('hp')).trim();
         rec.alamat = String(fd.get('alamat')).trim();
+        rec.hari = fd.getAll('hari').join(',');
         if (!rec.name) throw new Error('Nama wajib diisi');
         if (!c) db.customers.push(rec);
         commit(OPS.put('customers', [rec]));
-        renderCustSelect(); renderCurrent();
+        renderCustSelect(); renderCurrent(); renderRoute();
         if (after) after(rec);
       },
       danger: c && {label: 'Hapus pelanggan', confirm: 'Hapus pelanggan ini? Riwayat penjualannya tetap tersimpan.',
@@ -933,6 +972,11 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
     db.payments = db.payments.filter(p => p.saleId !== id);
     db.stockmoves = db.stockmoves.filter(m => m.ref !== id);
     commit(OPS.del('sales', [id]), OPS.del('payments', pays), OPS.del('stockmoves', moves));
+    if (db.visits.some(v => v.id === 'a-' + id)) {      // batalkan kunjungan otomatisnya
+      db.visits = db.visits.filter(v => v.id !== 'a-' + id);
+      const lain = db.sales.find(x => x.cid === s.cid && dayKey(x.ts) === dayKey(s.ts));
+      commit(OPS.del('visits', ['a-' + id]), ...(lain ? autoVisit(lain) : []));
+    }
     toast('Transaksi dihapus'); updateHeader(); renderCurrent(); updateCart();
   }
 
@@ -1239,9 +1283,11 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
       case 'pay': payForm(id); break;
       case 'pay-del': deletePayment(id); break;
       case 'sale-del': deleteSale(id); break;
+      case 'route-none': quickVisit(id, 'Pelanggan tidak ada'); break;
+      case 'route-no': quickVisit(id, 'Tidak membeli'); break;
       case 'visit-add': visitForm(''); break;
       case 'visit-del':
-        db.visits = db.visits.filter(v => v.id !== id); commit(OPS.del('visits', [id])); renderCurrent(); break;
+        db.visits = db.visits.filter(v => v.id !== id); commit(OPS.del('visits', [id])); renderCurrent(); renderRoute(); break;
       case 'order-add': orderForm(); break;
       case 'order-send': sendOrder(id); break;
       case 'order-del': deleteOrder(id); break;

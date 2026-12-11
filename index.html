@@ -72,7 +72,7 @@ h3{margin:0 0 14px;font-size:18px;font-weight:800}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
 .field:last-child{margin-bottom:0}
 .field label{font-size:13px;font-weight:700;color:var(--muted)}
-input[type=text],input[type=number],input[type=tel],input[type=date],input[type=time],select{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;outline:none}
+input[type=text],input[type=number],input[type=tel],input[type=date],input[type=time],input[type=search],select{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;outline:none}
 input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1F4FB41f}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#EAEFF7;border-radius:14px;padding:4px}
 .seg button{border:0;background:transparent;border-radius:11px;padding:10px;font-weight:700;color:var(--muted)}
@@ -268,6 +268,31 @@ body.lap-on{overflow:hidden}
 #view-atur .rowbtn{display:grid;grid-template-columns:1fr 1fr}
 #view-atur .rowbtn .btn{padding:11px 8px;font-size:13.5px}
 #view-atur .rowbtn .btn.danger{grid-column:1/-1}
+/* Filter */
+.filter{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.filter input{grid-column:1/-1;-webkit-appearance:none;appearance:none}
+.filter input,.filter select{min-width:0;padding:10px 12px;border-radius:12px;font-size:14px}
+.filter select:last-of-type:nth-of-type(odd){grid-column:1/-1}
+#rangeSeg{grid-template-columns:1fr 1fr 1fr;margin-bottom:10px}
+#view-riwayat .filter{margin-bottom:0}
+/* Pengingat & kunjungan: dua kartu sebaris */
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start;margin-bottom:18px}
+.duo>div:empty{display:none}
+.duo:not(:has(>div:not(:empty))){display:none}
+.duo:has(>div:empty)>div:not(:empty){grid-column:1/-1}
+.duo .remind,.duo .kunj{margin:0;padding:12px 10px;border-radius:18px}
+.duo h2{font-size:14px;line-height:1.25}
+.duo .head{flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.duo .muted{font-size:12px;margin:-6px 0 8px}
+.duo-list{max-height:340px;overflow:auto}
+.duo .tx{padding:10px;border-radius:14px;margin-bottom:8px;font-size:13px}
+.duo .tx .row{flex-direction:column;align-items:flex-start;gap:2px}
+.duo .tx .items{font-size:12px;margin-bottom:6px;overflow-wrap:anywhere}
+.duo .chip{white-space:normal;font-size:11px;padding:3px 8px}
+#route .duo-list .tx .foot>.muted{margin:0}
+#route .duo-list .tx .acts{grid-template-columns:1fr 1fr;margin-top:4px}
+#route .duo-list .tx .acts .btn{padding:8px 2px;font-size:12px}
+#route .duo-list .tx .acts .btn:last-child:nth-child(odd){grid-column:1/-1}
 @media(max-width:420px){
   .wrap{padding-left:14px;padding-right:14px}
   .top h1{font-size:19px}
@@ -295,16 +320,17 @@ body.lap-on{overflow:hidden}
 
   <!-- JUAL -->
   <section id="view-jual" data-view="jual">
-    <div id="remind"></div>
-    <div id="route"></div>
+    <div class="duo"><div id="remind"></div><div id="route"></div></div>
     <h2>Pilih Yakult yang dijual</h2>
+    <div class="filter" data-fv="jual"><input type="search" data-f="q" placeholder="Cari varian" aria-label="Cari varian" autocomplete="off"><select data-f="stok" aria-label="Stok" autocomplete="off"><option value="">Semua stok</option><option value="ada">Stok tersedia</option><option value="habis">Stok habis</option></select></div>
     <div class="seg unit" id="unitSeg">
       <button type="button" data-v="pcs" class="on">Pcs</button>
       <button type="button" data-v="pack">Pack (isi 5)</button>
     </div>
     <div class="grid" id="grid"></div>
+    <div class="empty hidden" id="gridKosong">Tidak ada varian yang cocok dengan filter.</div>
     <div class="panel">
-      <div class="field"><label for="custSel">Pelanggan</label><select id="custSel"></select></div>
+      <div class="field"><label for="custSel">Pelanggan</label><select id="custSel" autocomplete="off"></select></div>
       <div class="field">
         <label>Pembayaran</label>
         <div class="seg lunas" id="paySeg">
@@ -325,12 +351,13 @@ body.lap-on{overflow:hidden}
   <!-- PELANGGAN -->
   <section id="view-pelanggan" data-view="pelanggan" class="hidden">
     <div class="head"><h2>Pelanggan</h2><button class="btn sm" data-act="cust-add" type="button">＋ Tambah</button></div>
-    <input type="text" id="custSearch" class="search" placeholder="Cari nama atau nomor HP" autocomplete="off">
+    <div class="filter" data-fv="pelanggan"><input type="search" data-f="q" placeholder="Cari nama, nomor HP, atau alamat" aria-label="Cari nama, nomor HP, atau alamat" autocomplete="off"><select data-f="jenis" aria-label="Filter pelanggan" autocomplete="off"><option value="">Semua pelanggan</option><option value="utang">Berutang</option><option value="lunas">Tidak berutang</option><option value="belum">Belum dikunjungi hari ini</option><option value="h1">Jadwal Senin</option><option value="h2">Jadwal Selasa</option><option value="h3">Jadwal Rabu</option><option value="h4">Jadwal Kamis</option><option value="h5">Jadwal Jumat</option><option value="h6">Jadwal Sabtu</option><option value="h0">Jadwal Minggu</option></select></div>
     <div id="custList"></div>
   </section>
 
   <!-- STOK -->
   <section id="view-stok" data-view="stok" class="hidden">
+    <div class="filter" data-fv="stok"><select data-f="vid" aria-label="Varian" autocomplete="off"><option value="">Semua varian</option></select><select data-f="jenis" aria-label="Jenis mutasi" autocomplete="off"><option value="">Semua mutasi</option><option value="Stok masuk">Stok masuk</option><option value="Penjualan">Penjualan</option><option value="Retur">Retur</option><option value="Koreksi">Koreksi</option></select><select data-f="periode" aria-label="Tanggal mutasi" autocomplete="off"><option value="">Semua tanggal</option><option value="day">Hari ini</option><option value="week">7 hari terakhir</option><option value="month">Bulan ini</option><option value="lastmonth">Bulan lalu</option></select></div>
     <h2>Stok sekarang</h2>
     <div id="stokList"></div>
     <h2 class="sec">Riwayat mutasi stok</h2>
@@ -342,7 +369,9 @@ body.lap-on{overflow:hidden}
     <div class="seg" id="rangeSeg">
       <button type="button" data-v="day" class="on">Hari ini</button>
       <button type="button" data-v="month">Bulan ini</button>
+      <button type="button" data-v="all">Semua</button>
     </div>
+    <div class="filter" data-fv="riwayat"><input type="search" data-f="q" placeholder="Cari nama pembeli" aria-label="Cari nama pembeli" autocomplete="off"><select data-f="status" aria-label="Status bayar" autocomplete="off"><option value="">Semua status</option><option value="lunas">Lunas</option><option value="sebagian">Sebagian</option><option value="belum">Belum bayar</option></select><select data-f="vid" aria-label="Varian" autocomplete="off"><option value="">Semua varian</option></select></div>
     <div class="stats" id="stats"></div>
     <div class="panel" style="margin-top:0"><h2>Terjual per varian</h2><div class="rekap" id="rekap"></div></div>
     <h2 class="sec">Transaksi</h2>
@@ -360,6 +389,7 @@ body.lap-on{overflow:hidden}
     <div class="subhead"><button class="back" data-act="go" data-v="lain" type="button">‹ Lainnya</button><h2>Kunjungan</h2></div>
     <div class="stats" id="visitStats"></div>
     <div class="head"><h2>Catatan kunjungan</h2><button class="btn sm" data-act="visit-add" type="button">＋ Catat</button></div>
+    <div class="filter" data-fv="kunjungan"><input type="search" data-f="q" placeholder="Cari pelanggan atau keterangan" aria-label="Cari pelanggan atau keterangan" autocomplete="off"><select data-f="periode" aria-label="Tanggal" autocomplete="off"><option value="">Semua tanggal</option><option value="day">Hari ini</option><option value="week">7 hari terakhir</option><option value="month">Bulan ini</option><option value="lastmonth">Bulan lalu</option></select><select data-f="hasil" aria-label="Hasil" autocomplete="off"><option value="">Semua hasil</option><option value="Berhasil menjual">Berhasil menjual</option><option value="Membuat pesanan">Membuat pesanan</option><option value="Tidak membeli">Tidak membeli</option><option value="Pelanggan tidak ada">Pelanggan tidak ada</option><option value="Tutup">Tutup</option></select></div>
     <div id="visitList"></div>
   </section>
 
@@ -367,6 +397,7 @@ body.lap-on{overflow:hidden}
   <section id="view-pesanan" data-view="pesanan" class="hidden">
     <div class="subhead"><button class="back" data-act="go" data-v="lain" type="button">‹ Lainnya</button><h2>Pesanan</h2></div>
     <div class="head"><h2>Daftar pesanan</h2><button class="btn sm" data-act="order-add" type="button">＋ Pesanan</button></div>
+    <div class="filter" data-fv="pesanan"><input type="search" data-f="q" placeholder="Cari pemesan" aria-label="Cari pemesan" autocomplete="off"><select data-f="status" aria-label="Status pesanan" autocomplete="off"><option value="">Semua status</option><option value="menunggu">Belum dikirim</option><option value="telat">Terlambat</option><option value="terkirim">Terkirim</option></select><select data-f="kirim" aria-label="Tanggal kirim" autocomplete="off"><option value="">Semua tanggal kirim</option><option value="day">Kirim hari ini</option><option value="besok">Kirim besok</option><option value="month">Kirim bulan ini</option></select></div>
     <div id="orderList"></div>
   </section>
 
@@ -374,6 +405,7 @@ body.lap-on{overflow:hidden}
   <section id="view-retur" data-view="retur" class="hidden">
     <div class="subhead"><button class="back" data-act="go" data-v="lain" type="button">‹ Lainnya</button><h2>Retur</h2></div>
     <div class="head"><h2>Riwayat retur</h2><button class="btn sm" data-act="retur-add" type="button">＋ Catat retur</button></div>
+    <div class="filter" data-fv="retur"><input type="search" data-f="q" placeholder="Cari pelanggan atau keterangan" aria-label="Cari pelanggan atau keterangan" autocomplete="off"><select data-f="periode" aria-label="Tanggal" autocomplete="off"><option value="">Semua tanggal</option><option value="day">Hari ini</option><option value="week">7 hari terakhir</option><option value="month">Bulan ini</option><option value="lastmonth">Bulan lalu</option></select><select data-f="alasan" aria-label="Alasan" autocomplete="off"><option value="">Semua alasan</option><option value="Rusak">Rusak</option><option value="Kedaluwarsa">Kedaluwarsa</option><option value="Salah kirim">Salah kirim</option><option value="Lainnya">Lainnya</option></select><select data-f="vid" aria-label="Varian" autocomplete="off"><option value="">Semua varian</option></select></div>
     <div id="returList"></div>
   </section>
 
@@ -381,6 +413,7 @@ body.lap-on{overflow:hidden}
   <section id="view-bayar" data-view="bayar" class="hidden">
     <div class="subhead"><button class="back" data-act="go" data-v="lain" type="button">‹ Lainnya</button><h2>Pembayaran</h2></div>
     <div class="stats" id="bayarStats"></div>
+    <div class="filter" data-fv="bayar"><input type="search" data-f="q" placeholder="Cari nama pelanggan" aria-label="Cari nama pelanggan" autocomplete="off"><select data-f="periode" aria-label="Tanggal pembayaran" autocomplete="off"><option value="">Semua tanggal</option><option value="day">Hari ini</option><option value="week">7 hari terakhir</option><option value="month">Bulan ini</option><option value="lastmonth">Bulan lalu</option></select><select data-f="metode" aria-label="Metode" autocomplete="off"><option value="">Semua metode</option><option value="Tunai">Tunai</option><option value="Transfer">Transfer</option></select></div>
     <h2>Belum dibayar</h2>
     <div id="piutangList"></div>
     <h2 class="sec">Riwayat pembayaran</h2>
@@ -401,6 +434,7 @@ body.lap-on{overflow:hidden}
       <button class="btn block" type="submit">Simpan target</button>
     </form>
     <h2 class="sec">Bulan sebelumnya</h2>
+    <div class="filter" data-fv="target"><select data-f="tahun" aria-label="Tahun" autocomplete="off"><option value="">Semua tahun</option></select></div>
     <div id="tgHist"></div>
   </section>
 
@@ -531,7 +565,7 @@ body.lap-on{overflow:hidden}
   let db = load();
   const cart = {};
   let unit = 'pcs';
-  let lunas = true, metode = 'Tunai', range = 'day', custQuery = '';
+  let lunas = true, metode = 'Tunai', range = 'day';
   let currentView = 'jual';
 
   /* ================= Helper ================= */
@@ -551,7 +585,7 @@ body.lap-on{overflow:hidden}
   const botolOf = s => (s.items || []).reduce((a, i) => a + i.qty, 0);
   const sum = (arr, fn) => arr.reduce((a, x) => a + (Number(fn(x)) || 0), 0);
   const signed = n => (n > 0 ? '+' : '') + n;
-  const nameOf = s => s.customer || 'Pembeli umum';
+  const nameOf = s => s.customer || 'Pembelian Umum';
   const statusOf = s => sisa(s) <= 0 ? ['ok', 'Lunas'] : (s.dibayar > 0 ? ['mid', 'Sebagian · sisa ' + rp(sisa(s))] : ['no', 'Belum bayar']);
 
   const packPriceOf = v => Number(v.packPrice) || v.price * PACK;
@@ -600,7 +634,7 @@ body.lap-on{overflow:hidden}
   }
 
   const custOptions = (sel, extra) =>
-    '<option value="">Pembeli umum</option>' +
+    '<option value="">Pembelian Umum</option>' +
     db.customers.slice().sort((a, b) => a.name.localeCompare(b.name)).map(c => `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${esc(c.name)}</option>`).join('') +
     (extra || '');
 
@@ -740,21 +774,26 @@ body.lap-on{overflow:hidden}
   function renderReminder() {
     const list = pending();
     $('remind').innerHTML = list.length ? `<div class="remind"><div class="head"><h2>Pengingat kirim (${list.length})</h2><button class="btn sm" data-act="go" data-v="pesanan" type="button">Lihat semua</button></div>
-      ${list.slice(0, 3).map(o => orderCard(o, '')).join('')}</div>` : '';
+      <div class="duo-list">${list.slice(0, 3).map(o => orderCard(o, '')).join('')}</div></div>` : '';
   }
   function renderPesanan() {
     const done = db.orders.filter(o => o.status === 'Terkirim').sort((a, b) => b.kirim.localeCompare(a.kirim)).slice(0, 20);
-    const list = pending().concat(done);
+    const st = fv('pesanan', 'status'), kirim = fv('pesanan', 'kirim'), now = new Date();
+    const besok = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+    const semua = adaFilter('pesanan') ? pending().concat(db.orders.filter(o => o.status === 'Terkirim').sort((a, b) => b.kirim.localeCompare(a.kirim))) : pending().concat(done);
+    const list = semua.filter(o => cocok('pesanan', nameOf(o), o.ket || '')
+      && (!st || (st === 'terkirim' ? o.status === 'Terkirim' : o.status !== 'Terkirim' && (st !== 'telat' || dueOf(o)[0] === 'no')))
+      && (!kirim || (kirim === 'day' ? o.kirim === dayKey(now) : kirim === 'besok' ? o.kirim === besok : o.kirim.slice(0, 7) === monthKey(now))));
     $('orderList').innerHTML = list.length ? list.map(o => orderCard(o,
       (o.status === 'Terkirim' ? '' : `<button class="btn sm" data-act="order-send" data-id="${o.id}" type="button">Kirim</button>`) +
       `<button class="btn danger sm" data-act="order-del" data-id="${o.id}" type="button">Hapus</button>`)).join('')
-      : '<div class="empty">Belum ada pesanan. Ketuk ＋ Pesanan untuk mencatat.</div>';
+      : kosong('pesanan', 'Belum ada pesanan. Ketuk ＋ Pesanan untuk mencatat.');
   }
   function orderForm() {
     const num = n => `<input type="number" name="${n}" min="0" step="1" placeholder="0" inputmode="numeric">`;
     openForm({
       title: 'Pesanan baru',
-      html: fld('Pelanggan', `<select name="cid">${custOptions('').replace('Pembeli umum', 'Bukan pelanggan terdaftar')}</select>`) +
+      html: fld('Pelanggan', `<select name="cid">${custOptions('').replace('Pembelian Umum', 'Bukan pelanggan terdaftar')}</select>`) +
         fld('Nama pemesan (jika belum terdaftar)', '<input type="text" name="nama" maxlength="40">') +
         `<div class="two">${fld('Tanggal kirim', `<input type="date" name="kirim" required value="${dayKey(new Date())}">`)}${fld('Jam kirim', '<input type="time" name="jam">')}</div>` +
         db.variants.map(v => `<b>${esc(v.name)}</b><div class="two">${fld('Pack', num('pk_' + v.id))}${fld('Pcs', num('pc_' + v.id))}</div>`).join('') +
@@ -813,10 +852,10 @@ body.lap-on{overflow:hidden}
     const belum = semua.filter(c => !visitToday(c.id));
     const sisaList = semua.filter(c => !visitToday(c.id) || piutangOf(c.id) > 0);   // yang berutang tetap tampil
     const btn = (act, c, label, cls) => `<button class="btn ${cls} sm" data-act="${act}" data-id="${c.id}" type="button">${label}</button>`;
-    $('route').innerHTML = !semua.length ? '' : `<div class="panel" style="margin:0 0 18px"><h2>Kunjungan hari ini</h2>
+    $('route').innerHTML = !semua.length ? '' : `<div class="panel kunj"><h2>Kunjungan hari ini</h2>
       <p class="muted">${semua.length - belum.length} dari ${semua.length} selesai</p>
-      ${sisaList.map(c => `<div class="tx"><div class="row"><b>${esc(c.name)}</b>${piutangOf(c.id) > 0 ? `<span class="chip no">Utang ${rp(piutangOf(c.id))}</span>` : ''}</div><div class="items">${esc(c.alamat || '')}</div>
-        <div class="foot"><span class="muted">${visitToday(c.id) ? 'Sudah dikunjungi' : ''}</span><div class="acts">${piutangOf(c.id) > 0 ? btn('route-pay', c, 'Bayar', 'soft') : ''}${visitToday(c.id) ? '' : btn('cust-sell', c, 'Beli', '') + btn('route-none', c, 'Tidak ada', 'soft') + btn('route-no', c, 'Tidak beli', 'ghost')}</div></div></div>`).join('')}</div>`;
+      <div class="duo-list">${sisaList.map(c => `<div class="tx"><div class="row"><b>${esc(c.name)}</b>${piutangOf(c.id) > 0 ? `<span class="chip no">Utang ${rp(piutangOf(c.id))}</span>` : ''}</div><div class="items">${esc(c.alamat || '')}</div>
+        <div class="foot"><span class="muted">${visitToday(c.id) ? 'Sudah dikunjungi' : ''}</span><div class="acts">${piutangOf(c.id) > 0 ? btn('route-pay', c, 'Bayar', 'soft') : ''}${visitToday(c.id) ? '' : btn('cust-sell', c, 'Beli', '') + btn('route-none', c, 'Tidak ada', 'soft') + btn('route-no', c, 'Tidak beli', 'ghost')}</div></div></div>`).join('')}</div></div>`;
   }
   function quickVisit(cid, hasil) {
     const cu = db.customers.find(c => c.id === cid); if (!cu || visitToday(cid)) return;
@@ -845,6 +884,30 @@ body.lap-on{overflow:hidden}
     const r = RENDER[currentView]; if (r) r();
     renderLaporan();
   }
+
+  /* ================= Filter ================= */
+  const fEl = (view, f) => document.querySelector(`[data-fv="${view}"] [data-f="${f}"]`);
+  const fv = (view, f) => fEl(view, f).value;
+  const adaFilter = view => [...document.querySelectorAll(`[data-fv="${view}"] [data-f]`)].some(el => el.value.trim());
+  const kosong = (view, teks) => `<div class="empty">${adaFilter(view) ? 'Tidak ada yang cocok dengan filter.' : teks}</div>`;
+  const cocok = (view, ...teks) => teks.join(' ').toLowerCase().includes(fv(view, 'q').trim().toLowerCase());
+  function dalamPeriode(p, ts) {
+    if (!p) return true;
+    const now = new Date(), hari = dayKey(ts);
+    if (p === 'day') return hari === dayKey(now);
+    if (p === 'week') return hari >= dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6)) && hari <= dayKey(now);
+    return monthKey(ts) === monthKey(p === 'month' ? now : new Date(now.getFullYear(), now.getMonth() - 1, 1));
+  }
+  function isiPilihan(view, f, semua, list) {
+    const el = fEl(view, f), cur = el.value;
+    el.innerHTML = `<option value="">${semua}</option>` + list.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
+    el.value = list.some(([v]) => String(v) === cur) ? cur : '';
+  }
+  const isiVarian = view => isiPilihan(view, 'vid', 'Semua varian', db.variants.map(v => [v.id, v.name]));
+  document.addEventListener('input', e => {
+    const box = e.target.closest('[data-fv]'); if (!box) return;
+    if (box.dataset.fv === 'jual') updateCart(); else renderCurrent();
+  });
 
   /* ================= Jual ================= */
   function renderGrid() {
@@ -881,11 +944,14 @@ body.lap-on{overflow:hidden}
       const q = pcsOf(c);
       el.classList.toggle('on', q > 0);
       el.classList.toggle('out', st <= 0);
+      const v = variantById(id), mau = fv('jual', 'stok');      // varian yang sudah dipilih tetap tampil
+      el.classList.toggle('hidden', !q && !(cocok('jual', v.name) && (!mau || (mau === 'ada') === (st > 0))));
       el.querySelector('.count').textContent = !q ? 0 : c.pack ? c.pack + ' pk' + (c.pcs ? ' + ' + c.pcs : '') : c.pcs;
       const s = el.querySelector('.vstok');
       s.textContent = st <= 0 ? 'Stok habis' : 'Stok ' + st + ' pcs · ' + Math.floor(st / PACK) + ' pack';
       s.classList.toggle('low', st < PACK);
     });
+    $('gridKosong').classList.toggle('hidden', !!document.querySelector('.vcard:not(.hidden)'));
     const {qty, total} = cartTotals();
     const pk = sum(Object.values(cart), c => c.pack);
     $('cartQty').textContent = qty + ' pcs' + (pk ? ' (' + packText(pk, qty - pk * PACK) + ')' : '');
@@ -940,7 +1006,7 @@ body.lap-on{overflow:hidden}
     if (kurang) { toast('Stok ' + kurang.name + ' tidak cukup'); updateCart(); return; }
     const total = sum(items, i => i.ecer * i.price + i.pack * i.packPrice);
     const cu = db.customers.find(c => c.id === $('custSel').value), ts = nowISO();
-    const sale = {id: uid(), ts, cid: cu ? cu.id : '', customer: cu ? cu.name : '', items, total, dibayar: lunas ? total : 0};
+    const sale = {id: uid(), ts, cid: cu ? cu.id : '', customer: cu ? cu.name : 'Pembelian Umum', items, total, dibayar: lunas ? total : 0};
     const moves = items.map(i => ({id: uid(), ts, vid: i.vid, vname: i.name, jenis: 'Penjualan', qty: -i.qty, ref: sale.id, ket: ''}));
     db.sales.push(sale); db.stockmoves.push(...moves);
     const ops = [OPS.put('sales', [sale]), OPS.put('stockmoves', moves)];
@@ -956,8 +1022,10 @@ body.lap-on{overflow:hidden}
   /* ================= Pelanggan ================= */
   const piutangOf = cid => sum(db.sales.filter(s => s.cid === cid), sisa);
   function renderPelanggan() {
-    const q = custQuery.toLowerCase();
-    const list = db.customers.filter(c => (c.name + ' ' + (c.hp || '')).toLowerCase().includes(q))
+    const j = fv('pelanggan', 'jenis');
+    const lolos = c => !j || (j === 'utang' ? piutangOf(c.id) > 0 : j === 'lunas' ? !(piutangOf(c.id) > 0)
+      : j === 'belum' ? !visitToday(c.id) : hariOf(c).includes(j.slice(1)));
+    const list = db.customers.filter(c => cocok('pelanggan', c.name, c.hp || '', c.alamat || '') && lolos(c))
       .sort((a, b) => a.name.localeCompare(b.name));
     $('custList').innerHTML = list.length ? list.map(c => {
       const p = piutangOf(c.id);
@@ -971,7 +1039,6 @@ body.lap-on{overflow:hidden}
         </div></div>`;
     }).join('') : `<div class="empty">${db.customers.length ? 'Pelanggan tidak ditemukan.' : 'Belum ada pelanggan. Ketuk Tambah untuk mulai.'}</div>`;
   }
-  $('custSearch').addEventListener('input', e => { custQuery = e.target.value; renderPelanggan(); });
 
   function customerForm(c, after) {
     openForm({
@@ -1000,7 +1067,9 @@ body.lap-on{overflow:hidden}
 
   /* ================= Stok ================= */
   function renderStok() {
-    $('stokList').innerHTML = db.variants.map(v => {
+    isiVarian('stok');
+    const vid = fv('stok', 'vid'), jenis = fv('stok', 'jenis'), per = fv('stok', 'periode');
+    $('stokList').innerHTML = db.variants.filter(v => !vid || v.id === vid).map(v => {
       const n = stockOf(v.id);
       return `<div class="item" style="--c:${esc(v.color)}">
         <span class="dot"></span>
@@ -1011,12 +1080,13 @@ body.lap-on{overflow:hidden}
           <button class="btn ghost sm" data-act="stok-fix" data-id="${v.id}" type="button">Koreksi</button>
         </div></div>`;
     }).join('');
-    const moves = db.stockmoves.slice().sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 30);
+    const moves = db.stockmoves.filter(m => (!vid || m.vid === vid) && (!jenis || m.jenis === jenis) && dalamPeriode(per, m.ts))
+      .sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 30);
     $('mutList').innerHTML = moves.length ? moves.map(m => `
       <div class="tx"><div class="row"><b>${esc(m.vname)}</b><b class="${m.qty > 0 ? 'pos' : 'neg'}">${signed(m.qty)}</b></div>
       <div class="items tight">${esc(m.jenis)} · ${dtm(m.ts)}${m.ket ? ' · ' + esc(m.ket) : ''}</div>${m.jenis === 'Stok masuk' || m.jenis === 'Koreksi'
         ? `<div class="foot"><span></span><div class="acts"><button class="btn danger sm" data-act="mut-del" data-id="${m.id}" type="button">Hapus</button></div></div>` : ''}</div>`).join('')
-      : '<div class="empty">Belum ada mutasi stok.</div>';
+      : kosong('stok', 'Belum ada mutasi stok.');
   }
   /* Hanya input manual yang boleh dihapus; ditolak jika stok jadi minus */
   async function deleteMove(id) {
@@ -1055,16 +1125,20 @@ body.lap-on{overflow:hidden}
   /* ================= Riwayat ================= */
   function renderRiwayat() {
     const now = new Date();
-    const inRange = x => range === 'day' ? dayKey(x.ts) === dayKey(now) : monthKey(x.ts) === monthKey(now);
-    const list = db.sales.filter(inRange).sort((a, b) => b.ts.localeCompare(a.ts));
-    const retur = db.returns.filter(inRange);
+    const inRange = x => range === 'all' || (range === 'day' ? dayKey(x.ts) === dayKey(now) : monthKey(x.ts) === monthKey(now));
+    isiVarian('riwayat');
+    const vid = fv('riwayat', 'vid'), status = fv('riwayat', 'status');
+    const statusBayar = s => !sisa(s) ? 'lunas' : s.dibayar > 0 ? 'sebagian' : 'belum';
+    const list = db.sales.filter(s => inRange(s) && cocok('riwayat', nameOf(s)) && (!status || statusBayar(s) === status)
+      && (!vid || s.items.some(i => i.vid === vid))).sort((a, b) => b.ts.localeCompare(a.ts));
+    const retur = db.returns.filter(r => inRange(r) && cocok('riwayat', r.customer || 'Pelanggan umum') && (!vid || r.vid === vid));
     $('stats').innerHTML = `
-      <div class="stat wide"><small>Penjualan ${range === 'day' ? 'hari ini' : 'bulan ini'}</small><strong>${rp(sum(list, s => s.total))}</strong></div>
-      <div class="stat"><small>Pcs terjual</small><strong>${sum(list, botolOf)}</strong></div>
+      <div class="stat wide"><small>Penjualan ${range === 'day' ? 'hari ini' : range === 'month' ? 'bulan ini' : 'semua'}${adaFilter('riwayat') ? ' (sesuai filter)' : ''}</small><strong>${rp(sum(list, s => s.total))}</strong></div>
+      <div class="stat"><small>Pcs terjual</small><strong>${sum(list, s => sum(s.items.filter(i => !vid || i.vid === vid), i => i.qty))}</strong></div>
       <div class="stat"><small>Retur (pcs)</small><strong>${sum(retur, r => r.qty)}</strong></div>
       <div class="stat ${sum(db.sales, sisa) ? 'warn' : ''}" style="grid-column:1/-1"><small>Belum dibayar (semua)</small><strong>${rp(sum(db.sales, sisa))}</strong></div>`;
 
-    const perV = db.variants.map(v => ({v, qty: sum(list, s => sum(s.items.filter(i => i.vid === v.id), i => i.qty))}));
+    const perV = db.variants.filter(v => !vid || v.id === vid).map(v => ({v, qty: sum(list, s => sum(s.items.filter(i => i.vid === v.id), i => i.qty))}));
     const max = Math.max(1, ...perV.map(x => x.qty));
     $('rekap').innerHTML = perV.map(x => `
       <div class="rrow" style="--c:${esc(x.v.color)}"><span class="dot"></span><span>${esc(x.v.name)}</span><span>${x.qty} pcs</span>
@@ -1080,7 +1154,7 @@ body.lap-on{overflow:hidden}
             ${sisa(s) ? `<button class="btn soft sm" data-act="pay" data-id="${s.id}" type="button">Bayar</button>` : ''}
             <button class="btn danger sm" data-act="sale-del" data-id="${s.id}" type="button">Hapus</button>
           </div></div></div>`;
-    }).join('') : '<div class="empty">Belum ada penjualan.</div>';
+    }).join('') : kosong('riwayat', 'Belum ada penjualan.');
   }
   segHandler($('rangeSeg'), v => { range = v; renderRiwayat(); });
 
@@ -1150,18 +1224,21 @@ body.lap-on{overflow:hidden}
     $('bayarStats').innerHTML = `
       <div class="stat ${open.length ? 'warn' : ''}"><small>Belum dibayar</small><strong>${rp(sum(open, sisa))}</strong></div>
       <div class="stat"><small>Diterima bulan ini</small><strong>${rp(sum(db.payments.filter(p => monthKey(p.ts) === monthKey(new Date())), p => p.jumlah))}</strong></div>`;
-    $('piutangList').innerHTML = open.length ? open.map(s => `
+    const tagih = open.filter(s => cocok('bayar', nameOf(s)));
+    $('piutangList').innerHTML = tagih.length ? tagih.map(s => `
       <div class="tx"><div class="row"><b>${esc(nameOf(s))}</b><b class="neg">${rp(sisa(s))}</b></div>
       <div class="items">${s.items.map(i => esc(itemText(i))).join(', ')} · ${dt(s.ts)} · total ${rp(s.total)}</div>
       <div class="foot"><span class="chip ${statusOf(s)[0]}">${s.dibayar > 0 ? 'Sebagian' : 'Belum bayar'}</span>
         <div class="acts"><button class="btn soft sm" data-act="pay" data-id="${s.id}" type="button">Bayar</button></div></div></div>`).join('')
-      : '<div class="empty">Semua penjualan sudah lunas.</div>';
-    const pays = db.payments.slice().sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 40);
+      : `<div class="empty">${open.length ? 'Tidak ada yang cocok dengan filter.' : 'Semua penjualan sudah lunas.'}</div>`;
+    const per = fv('bayar', 'periode'), metodeF = fv('bayar', 'metode');
+    const pays = db.payments.filter(p => cocok('bayar', p.customer || 'Pembelian Umum') && (!metodeF || p.metode === metodeF) && dalamPeriode(per, p.ts))
+      .sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 40);
     $('bayarList').innerHTML = pays.length ? pays.map(p => `
-      <div class="tx"><div class="row"><b>${esc(p.customer || 'Pembeli umum')}</b><b class="pos">${rp(p.jumlah)}</b></div>
+      <div class="tx"><div class="row"><b>${esc(p.customer || 'Pembelian Umum')}</b><b class="pos">${rp(p.jumlah)}</b></div>
       <div class="items">${dtm(p.ts)} · ${esc(p.metode)}${p.ket ? ' · ' + esc(p.ket) : ''}</div>
       <div class="foot"><span></span><div class="acts"><button class="btn danger sm" data-act="pay-del" data-id="${p.id}" type="button">Hapus</button></div></div></div>`).join('')
-      : '<div class="empty">Belum ada pembayaran.</div>';
+      : kosong('bayar', 'Belum ada pembayaran.');
   }
   async function deletePayment(id) {
     const p = db.payments.find(x => x.id === id); if (!p) return;
@@ -1179,18 +1256,20 @@ body.lap-on{overflow:hidden}
     $('visitStats').innerHTML = `
       <div class="stat"><small>Hari ini</small><strong>${db.visits.filter(v => dayKey(v.ts) === dayKey(now)).length}</strong></div>
       <div class="stat"><small>Bulan ini</small><strong>${db.visits.filter(v => monthKey(v.ts) === monthKey(now)).length}</strong></div>`;
-    const list = db.visits.slice().sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 50);
+    const per = fv('kunjungan', 'periode'), hasil = fv('kunjungan', 'hasil');
+    const list = db.visits.filter(v => cocok('kunjungan', v.customer || 'Pelanggan umum', v.tujuan, v.ket || '') && (!hasil || v.hasil === hasil) && dalamPeriode(per, v.ts))
+      .sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 50);
     $('visitList').innerHTML = list.length ? list.map(v => `
       <div class="tx"><div class="row"><b>${esc(v.customer || 'Pelanggan umum')}</b><span class="chip info">${esc(v.hasil)}</span></div>
       <div class="items">${esc(v.tujuan)} · ${dtm(v.ts)}${v.ket ? ' · ' + esc(v.ket) : ''}</div>
       <div class="foot"><span></span><div class="acts"><button class="btn danger sm" data-act="visit-del" data-id="${v.id}" type="button">Hapus</button></div></div></div>`).join('')
-      : '<div class="empty">Belum ada kunjungan dicatat.</div>';
+      : kosong('kunjungan', 'Belum ada kunjungan dicatat.');
   }
   function visitForm(cid) {
     const opt = arr => arr.map(x => `<option>${x}</option>`).join('');
     openForm({
       title: 'Catat kunjungan',
-      html: fld('Pelanggan', `<select name="cid">${custOptions(cid).replace('Pembeli umum', 'Pelanggan umum')}</select>`) +
+      html: fld('Pelanggan', `<select name="cid">${custOptions(cid).replace('Pembelian Umum', 'Pelanggan umum')}</select>`) +
             fld('Tujuan', `<select name="tujuan">${opt(['Penjualan', 'Penagihan', 'Taking order', 'Relasi'])}</select>`) +
             fld('Hasil', `<select name="hasil">${opt(['Berhasil menjual', 'Membuat pesanan', 'Tidak membeli', 'Pelanggan tidak ada', 'Tutup'])}</select>`) +
             fld('Keterangan (boleh kosong)', `<input type="text" name="ket" maxlength="80">`),
@@ -1205,18 +1284,21 @@ body.lap-on{overflow:hidden}
 
   /* ================= Retur ================= */
   function renderRetur() {
-    const list = db.returns.slice().sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 50);
+    isiVarian('retur');
+    const per = fv('retur', 'periode'), alasan = fv('retur', 'alasan'), vid = fv('retur', 'vid');
+    const list = db.returns.filter(r => cocok('retur', r.customer || 'Pelanggan umum', r.ket || '') && (!alasan || r.alasan === alasan)
+      && (!vid || r.vid === vid) && dalamPeriode(per, r.ts)).sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 50);
     $('returList').innerHTML = list.length ? list.map(r => `
       <div class="tx"><div class="row"><b>${r.qty} ${esc(r.vname)}</b><b>${rp(r.nilai)}</b></div>
       <div class="items">${esc(r.customer || 'Pelanggan umum')} · ${esc(r.alasan)} · ${dtm(r.ts)}${r.ket ? ' · ' + esc(r.ket) : ''}</div>
       <div class="foot"><span class="chip ${r.kembali ? 'ok' : 'no'}">${r.kembali ? 'Kembali ke stok' : 'Tidak masuk stok'}</span>
         <div class="acts"><button class="btn danger sm" data-act="retur-del" data-id="${r.id}" type="button">Hapus</button></div></div></div>`).join('')
-      : '<div class="empty">Belum ada retur.</div>';
+      : kosong('retur', 'Belum ada retur.');
   }
   function returForm() {
     openForm({
       title: 'Catat retur',
-      html: fld('Pelanggan', `<select name="cid">${custOptions('').replace('Pembeli umum', 'Pelanggan umum')}</select>`) +
+      html: fld('Pelanggan', `<select name="cid">${custOptions('').replace('Pembelian Umum', 'Pelanggan umum')}</select>`) +
             fld('Varian', `<select name="vid">${db.variants.map(v => `<option value="${v.id}">${esc(v.name)}</option>`).join('')}</select>`) +
             fld('Jumlah pcs', `<input type="number" name="qty" required min="1" step="1" value="1" inputmode="numeric">`) +
             fld('Alasan', `<select name="alasan"><option>Rusak</option><option>Kedaluwarsa</option><option>Salah kirim</option><option>Lainnya</option></select>`) +
@@ -1268,7 +1350,9 @@ body.lap-on{overflow:hidden}
     if (document.activeElement.closest && !document.activeElement.closest('#tgForm')) {
       $('tgOmzet').value = t.omzet || ''; $('tgBotol').value = t.botol || ''; $('tgKunj').value = t.kunjungan || '';
     }
-    const old = db.targets.filter(x => x.bulan !== m).sort((a, b) => b.bulan.localeCompare(a.bulan)).slice(0, 6);
+    isiPilihan('target', 'tahun', 'Semua tahun', [...new Set(db.targets.filter(x => x.bulan !== m).map(x => x.bulan.slice(0, 4)))].sort().reverse().map(y => [y, y]));
+    const th = fv('target', 'tahun');
+    const old = db.targets.filter(x => x.bulan !== m && (!th || x.bulan.startsWith(th))).sort((a, b) => b.bulan.localeCompare(a.bulan)).slice(0, th ? 12 : 6);
     $('tgHist').innerHTML = old.length ? old.map(x => {
       const s = monthStats(x.bulan);
       const f = (v, t2) => pct(v, t2) === null ? '–' : pct(v, t2) + '%';
@@ -1497,7 +1581,7 @@ body.lap-on{overflow:hidden}
                     ['Piutang per tanggal cetak', rp(sum(open, sisa))], ['Nota belum lunas', num(open.length) + ' nota']],
         tabel: [{judul: 'Penerimaan Pembayaran',
           kolom: [NO, K('Tanggal'), K('Pelanggan'), K('Metode', 'c'), K('Keterangan'), K('Jumlah (Rp)', 'r')],
-          baris: pays.map((p, i) => [i + 1, dmyt(p.ts), p.customer || 'Pembeli umum', p.metode || '-', p.ket || '-', num(p.jumlah)]),
+          baris: pays.map((p, i) => [i + 1, dmyt(p.ts), p.customer || 'Pembelian Umum', p.metode || '-', p.ket || '-', num(p.jumlah)]),
           total: ['', 'Jumlah', '', '', '', num(sum(pays, p => p.jumlah))], kosong: 'Tidak ada penerimaan pembayaran pada periode ini.'},
         {judul: 'Daftar Piutang (posisi per tanggal cetak)',
           kolom: [NO, K('Tgl nota'), K('Pelanggan'), K('Total (Rp)', 'r'), K('Dibayar (Rp)', 'r'), K('Sisa (Rp)', 'r'), K('Umur (hari)', 'c')],
@@ -1772,7 +1856,9 @@ body.lap-on{overflow:hidden}
     updateCart();
     window.scrollTo({top: 0});
   }
-  $('tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) showView(b.dataset.t); });
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return;
+    if (b.dataset.t === 'jual' && !cartTotals().qty) $('custSel').value = '';   // kembali ke Pembelian Umum
+    showView(b.dataset.t); });
 
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return;

@@ -534,7 +534,6 @@ body.lap-on{overflow:hidden}
       const done = v => { closeModal(); resolve(v); };
       $('mNo').onclick = () => done(false);
       $('mYes').onclick = () => done(true);
-      $('mdl').onclick = e => { if (e.target.id === 'mdl') done(false); };
       $('mNo').focus();
     });
   }
@@ -546,7 +545,6 @@ body.lap-on{overflow:hidden}
        <form id="mForm">${html}<div class="rowbtn end" style="margin-top:6px"><button type="button" class="btn ghost" id="mNo">Batal</button><button class="btn">${esc(ok)}</button></div></form>
        ${danger ? `<button type="button" class="btn danger block" id="mDanger">${esc(danger.label)}</button>` : ''}</div></div>`;
     $('mNo').onclick = closeModal;
-    $('mdl').onclick = e => { if (e.target.id === 'mdl') closeModal(); };
     $('mForm').onsubmit = e => {
       e.preventDefault();
       try { if (onSubmit(new FormData(e.target)) !== false) closeModal(); }

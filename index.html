@@ -127,6 +127,9 @@ input[type=text]:focus,input[type=number]:focus{border-color:var(--blue);box-sha
 input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:4px}
 .edit .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .vedit{margin-bottom:12px}
+.sync{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:2px 0;margin-top:4px;font-size:12px;font-weight:700;color:var(--muted)}
+.sync i{width:8px;height:8px;border-radius:50%;background:#9AA5BC}
+.sync.ok i{background:var(--green)}.sync.busy i{background:#F5A01A}.sync.fail i{background:var(--red)}.sync.fail{color:var(--red)}
 .note{color:var(--muted);font-size:13px;margin:0 0 12px}
 .rowbtn{display:flex;gap:8px;flex-wrap:wrap}
 
@@ -146,7 +149,7 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
 <body>
 <div class="wrap">
   <header class="top">
-    <div><h1>Sales Yakult</h1><p id="todayDate"></p></div>
+    <div><h1>Sales Yakult</h1><p id="todayDate"></p><button class="sync off" id="syncState" type="button"><i></i><span>Hanya di perangkat ini</span></button></div>
     <div class="today"><small>Hari ini</small><strong id="todayTotal">Rp 0</strong></div>
   </header>
 
@@ -188,8 +191,9 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
     <div id="editList"></div>
     <div class="panel">
       <h2>Data</h2>
-      <p class="note">Data tersimpan di perangkat ini. Cadangkan secara berkala agar aman.</p>
+      <p class="note">Penjualan dan harga tersimpan di Google Spreadsheet. Jika offline, data dikirim otomatis saat sinyal kembali.</p>
       <div class="rowbtn">
+        <button class="btn soft" id="btnSync" type="button">Sinkron sekarang</button>
         <button class="btn soft" id="btnExport" type="button">Cadangkan data</button>
         <button class="btn ghost" id="btnImport" type="button">Pulihkan data</button>
         <button class="btn danger" id="btnClear" type="button">Hapus semua penjualan</button>
@@ -225,6 +229,9 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
 
   /* ---------- Data ---------- */
   const KEY = 'sales-yakult-v1';
+  /* Tempel URL aplikasi web Google Apps Script (berakhiran /exec) di antara tanda kutip.
+     Jika dikosongkan, data hanya tersimpan di perangkat ini. */
+  const API_URL = '';
   const DEFAULTS = () => ({
     variants: [
       {id:'v1', name:'Yakult Original',      price:2500, color:'#2F5DB8', img:'', src:'img/original.png'},
@@ -232,7 +239,7 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
       {id:'v3', name:'Yakult Rasa Mangga',   price:3000, color:'#F5A01A', img:'', src:'img/mangga.png'},
       {id:'v4', name:'Yakult Rasa Stroberi', price:3000, color:'#E5457A', img:'', src:'img/stroberi.png'}
     ],
-    sales: []
+    sales: [], queue: [], synced: false
   });
 
   let memoryOnly = false;
@@ -247,6 +254,7 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
             if (!v.src) v.src = def[i].src;
             if (['Original', 'Light', 'Ace', 'Mangga'].includes(v.name)) { v.name = def[i].name; v.color = def[i].color; }
           });
+          if (!Array.isArray(d.queue)) d.queue = [];
           return d;
         }
       }
@@ -390,6 +398,7 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
       paid: lunas
     });
     if (save()) {
+      enqueue('addSales', {sales: [db.sales[db.sales.length - 1]]});
       toast('Tersimpan · ' + rp(total));
       resetCart();
       updateHeader();
@@ -459,9 +468,9 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
     const id = btn.closest('.tx').dataset.id;
     const s = db.sales.find(x => x.id === id); if (!s) return;
     if (btn.dataset.a === 'pay') {
-      s.paid = true; save(); toast('Ditandai lunas');
+      s.paid = true; enqueue('setPaid', {id}); toast('Ditandai lunas');
     } else if (await ask('Hapus transaksi ' + rp(s.total) + '?', 'Hapus')) {
-      db.sales = db.sales.filter(x => x.id !== id); save(); toast('Transaksi dihapus');
+      db.sales = db.sales.filter(x => x.id !== id); enqueue('deleteSale', {id}); toast('Transaksi dihapus');
     } else return;
     renderRiwayat(); updateHeader();
   });
@@ -500,7 +509,7 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
       if (!save()) { v.img = ''; }
       renderEdit(); renderGrid(); return;
     } else return;
-    save(); renderGrid();
+    queueVariants(); renderGrid();
     if (f === 'name') { e.target.value = v.name; }
   });
 
@@ -529,7 +538,7 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
 
   /* Cadangan data */
   $('btnExport').onclick = () => {
-    const blob = new Blob([JSON.stringify(db)], {type:'application/json'});
+    const blob = new Blob([JSON.stringify({variants: db.variants, sales: db.sales})], {type:'application/json'});
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'yakult-cadangan-' + dayKey(new Date()) + '.json';
@@ -545,12 +554,15 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
       const d = JSON.parse(await file.text());
       if (!d || !Array.isArray(d.variants) || d.variants.length !== 4 || !Array.isArray(d.sales)) throw new Error('format');
       if (!await ask('Data di perangkat ini akan diganti dengan isi cadangan. Lanjutkan?', 'Pulihkan', false)) return;
-      db = d; save(); renderEdit(); renderGrid(); updateHeader(); toast('Data dipulihkan');
+      db = {variants: d.variants, sales: d.sales, queue: [], synced: true};
+      db.variants.forEach((v, i) => { if (!v.src) v.src = DEFAULTS().variants[i].src; });
+      enqueue('replaceAll', {variants: slimVariants(), sales: db.sales});
+      renderEdit(); renderGrid(); updateHeader(); toast('Data dipulihkan');
     } catch (err) { toast('File cadangan tidak valid'); }
   };
   $('btnClear').onclick = async () => {
     if (!await ask('Semua riwayat penjualan akan dihapus. Harga dan varian tetap. Lanjutkan?', 'Hapus semua')) return;
-    db.sales = []; save(); updateHeader(); toast('Riwayat dihapus');
+    db.sales = []; enqueue('clearSales', {}); updateHeader(); toast('Riwayat dihapus');
   };
 
   /* ---------- Tab ---------- */
@@ -568,9 +580,93 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
     const b = e.target.closest('.tab'); if (b) showTab(b.dataset.t);
   });
 
+  /* ---------- Sinkron ke Google Spreadsheet ---------- */
+  let syncing = false, syncStatus = API_URL ? 'ok' : 'off';
+  const slimVariants = () => db.variants.map(v => ({id: v.id, name: v.name, price: v.price, color: v.color}));
+
+  function paintSync() {
+    const n = db.queue.length;
+    const txt = {
+      off:  'Hanya di perangkat ini',
+      ok:   'Tersambung ke spreadsheet',
+      busy: 'Mengirim ke spreadsheet…',
+      fail: (n ? 'Belum terkirim (' + n + ')' : 'Gagal terhubung') + ' · ketuk untuk ulangi'
+    }[syncStatus];
+    $('syncState').className = 'sync ' + syncStatus;
+    $('syncState').querySelector('span').textContent = txt;
+  }
+
+  async function apiPost(payload) {
+    const r = await fetch(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(payload)});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'Gagal');
+    return j;
+  }
+  async function apiLoad() {
+    const r = await fetch(API_URL + (API_URL.includes('?') ? '&' : '?') + 'action=load&t=' + Date.now());
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'Gagal');
+    return j;
+  }
+
+  function enqueue(action, data) {
+    if (!API_URL) { save(); return; }
+    if (action === 'saveVariants') db.queue = db.queue.filter(q => q.action !== 'saveVariants');
+    if (action === 'replaceAll') db.queue = [];
+    db.queue.push(Object.assign({action}, data));
+    save();
+    flush();
+  }
+  const queueVariants = () => enqueue('saveVariants', {variants: slimVariants()});
+
+  function applyRemote(j) {
+    db.sales = j.sales.map(s => ({id: s.id, ts: s.ts, items: s.items || [], total: Number(s.total) || 0, customer: s.customer || '', paid: !!s.paid}));
+    if (Array.isArray(j.variants) && j.variants.length === 4) {
+      j.variants.forEach((r, i) => {
+        const v = db.variants[i];
+        v.id = r.id; v.name = r.name || v.name; v.price = Number(r.price) || 0; v.color = r.color || v.color;
+      });
+    }
+    save(); updateHeader(); renderGrid();
+    if (currentTab === 'riwayat') renderRiwayat();
+    if (currentTab === 'atur' && !$('editList').contains(document.activeElement)) renderEdit();
+  }
+
+  async function flush() {
+    if (!API_URL || syncing) return;
+    syncing = true; syncStatus = 'busy'; paintSync();
+    try {
+      for (;;) {
+        while (db.queue.length) { await apiPost(db.queue[0]); db.queue.shift(); save(); }
+        const j = await apiLoad();
+        if (db.queue.length) continue;      // ada perubahan baru saat memuat
+        applyRemote(j);
+        break;
+      }
+      syncStatus = 'ok';
+    } catch (e) { syncStatus = 'fail'; }
+    syncing = false; paintSync();
+  }
+
+  function startSync() {
+    paintSync();
+    if (!API_URL) return;
+    if (!db.synced) {                       // pertama kali tersambung: kirim penjualan lama
+      if (db.sales.length) db.queue.push({action: 'addSales', sales: db.sales});
+      db.synced = true; save();
+    }
+    flush();
+    window.addEventListener('online', flush);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) flush(); });
+  }
+  const manualSync = () => API_URL ? flush() : toast('Alamat spreadsheet (API_URL) belum diisi di index.html');
+  $('syncState').onclick = manualSync;
+  $('btnSync').onclick = manualSync;
+
   /* ---------- Mulai ---------- */
   updateHeader();
   renderGrid();
+  startSync();
   if (memoryOnly) toast('Penyimpanan browser tidak tersedia, data tidak akan tersimpan.');
 })();
 </script>

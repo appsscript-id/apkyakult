@@ -909,8 +909,23 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
     const moves = db.stockmoves.slice().sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 30);
     $('mutList').innerHTML = moves.length ? moves.map(m => `
       <div class="tx"><div class="row"><b>${esc(m.vname)}</b><b class="${m.qty > 0 ? 'pos' : 'neg'}">${signed(m.qty)}</b></div>
-      <div class="items tight">${esc(m.jenis)} · ${dtm(m.ts)}${m.ket ? ' · ' + esc(m.ket) : ''}</div></div>`).join('')
+      <div class="items tight">${esc(m.jenis)} · ${dtm(m.ts)}${m.ket ? ' · ' + esc(m.ket) : ''}</div>${m.jenis === 'Stok masuk' || m.jenis === 'Koreksi'
+        ? `<div class="foot"><span></span><div class="acts"><button class="btn danger sm" data-act="mut-del" data-id="${m.id}" type="button">Hapus</button></div></div>` : ''}</div>`).join('')
       : '<div class="empty">Belum ada mutasi stok.</div>';
+  }
+  /* Hanya input manual yang boleh dihapus; ditolak jika stok jadi minus */
+  async function deleteMove(id) {
+    const cari = () => db.stockmoves.find(x => x.id === id && (x.jenis === 'Stok masuk' || x.jenis === 'Koreksi'));
+    const minus = m => m.qty > 0 && stockOf(m.vid) - m.qty < 0;
+    const tolak = 'Tidak bisa dihapus, stok akan minus. Gunakan Koreksi.';
+    let m = cari(); if (!m) return;
+    if (minus(m)) return toast(tolak);
+    if (!await ask('Hapus ' + m.jenis + ' ' + signed(m.qty) + ' ' + m.vname + '?', 'Hapus')) return;
+    m = cari(); if (!m) return;
+    if (minus(m)) return toast(tolak);      // data bisa berubah karena sinkron
+    db.stockmoves = db.stockmoves.filter(x => x.id !== id);
+    commit(OPS.del('stockmoves', [id]));
+    toast('Mutasi dihapus'); renderCurrent(); updateCart();
   }
   function stokForm(vid, mode) {
     const v = variantById(vid), masuk = mode === 'masuk';
@@ -1312,6 +1327,7 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
       case 'route-none': quickVisit(id, 'Pelanggan tidak ada'); break;
       case 'route-no': quickVisit(id, 'Tidak membeli'); break;
       case 'visit-add': visitForm(''); break;
+      case 'mut-del': deleteMove(id); break;
       case 'visit-del':
         db.visits = db.visits.filter(v => v.id !== id); commit(OPS.del('visits', [id])); renderCurrent(); renderRoute(); break;
       case 'order-add': orderForm(); break;

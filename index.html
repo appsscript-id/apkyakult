@@ -706,12 +706,13 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
   function renderRoute() {
     const hari = String(new Date().getDay());
     const semua = db.customers.filter(c => hariOf(c).includes(hari)).sort((a, b) => String(a.alamat).localeCompare(String(b.alamat)));
-    const sisaList = semua.filter(c => !visitToday(c.id));
+    const belum = semua.filter(c => !visitToday(c.id));
+    const sisaList = semua.filter(c => !visitToday(c.id) || piutangOf(c.id) > 0);   // yang berutang tetap tampil
     const btn = (act, c, label, cls) => `<button class="btn ${cls} sm" data-act="${act}" data-id="${c.id}" type="button">${label}</button>`;
     $('route').innerHTML = !semua.length ? '' : `<div class="panel" style="margin:0 0 18px"><h2>Kunjungan hari ini</h2>
-      <p class="muted">${semua.length - sisaList.length} dari ${semua.length} selesai</p>
-      ${sisaList.map(c => `<div class="tx"><b>${esc(c.name)}</b><div class="items">${esc(c.alamat || '')}</div>
-        <div class="foot"><span></span><div class="acts">${btn('cust-sell', c, 'Beli', '')}${btn('route-none', c, 'Tidak ada', 'soft')}${btn('route-no', c, 'Tidak beli', 'ghost')}</div></div></div>`).join('')}</div>`;
+      <p class="muted">${semua.length - belum.length} dari ${semua.length} selesai</p>
+      ${sisaList.map(c => `<div class="tx"><div class="row"><b>${esc(c.name)}</b>${piutangOf(c.id) > 0 ? `<span class="chip no">Utang ${rp(piutangOf(c.id))}</span>` : ''}</div><div class="items">${esc(c.alamat || '')}</div>
+        <div class="foot"><span class="muted">${visitToday(c.id) ? 'Sudah dikunjungi' : ''}</span><div class="acts">${piutangOf(c.id) > 0 ? btn('route-pay', c, 'Bayar', 'soft') : ''}${visitToday(c.id) ? '' : btn('cust-sell', c, 'Beli', '') + btn('route-none', c, 'Tidak ada', 'soft') + btn('route-no', c, 'Tidak beli', 'ghost')}</div></div></div>`).join('')}</div>`;
   }
   function quickVisit(cid, hasil) {
     const cu = db.customers.find(c => c.id === cid); if (!cu || visitToday(cid)) return;
@@ -1000,6 +1001,30 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
       }
     });
   }
+  /* Bayar utang per pelanggan: nota paling lama dilunasi lebih dulu */
+  function payCustomer(cid) {
+    const cu = db.customers.find(c => c.id === cid), utang = piutangOf(cid);
+    if (!cu || !(utang > 0)) return;
+    openForm({
+      title: 'Bayar · ' + cu.name,
+      html: `<p class="note">Total utang ${rp(utang)}</p>` +
+            fld('Jumlah dibayar (Rp)', `<input type="number" name="jumlah" required min="1" max="${utang}" value="${utang}" inputmode="numeric">`) +
+            fld('Metode', '<select name="metode"><option>Tunai</option><option>Transfer</option></select>'),
+      ok: 'Simpan pembayaran',
+      onSubmit(fd) {
+        let uang = Math.min(Math.round(Number(fd.get('jumlah'))), piutangOf(cid));
+        if (!(uang > 0)) throw new Error('Jumlah tidak valid');
+        const total = uang, ts = nowISO(), pays = [], sales = [];
+        db.sales.filter(x => x.cid === cid && sisa(x) > 0).sort((a, b) => a.ts.localeCompare(b.ts)).forEach(x => {
+          const jumlah = Math.min(uang, sisa(x)); if (!(jumlah > 0)) return;
+          uang -= jumlah; x.dibayar = (Number(x.dibayar) || 0) + jumlah; sales.push(x);
+          pays.push({id: uid(), ts, saleId: x.id, cid, customer: cu.name, jumlah, metode: fd.get('metode'), ket: ''});
+        });
+        db.payments.push(...pays); commit(OPS.put('payments', pays), OPS.put('sales', sales));
+        toast('Pembayaran ' + rp(total) + ' tersimpan'); renderCurrent(); updateHeader();
+      }
+    });
+  }
   function renderBayar() {
     const open = db.sales.filter(s => sisa(s) > 0).sort((a, b) => a.ts.localeCompare(b.ts));
     $('bayarStats').innerHTML = `
@@ -1283,6 +1308,7 @@ input[type=color]{width:100%;height:46px;border:1.5px solid var(--line);border-r
       case 'pay': payForm(id); break;
       case 'pay-del': deletePayment(id); break;
       case 'sale-del': deleteSale(id); break;
+      case 'route-pay': payCustomer(id); break;
       case 'route-none': quickVisit(id, 'Pelanggan tidak ada'); break;
       case 'route-no': quickVisit(id, 'Tidak membeli'); break;
       case 'visit-add': visitForm(''); break;
